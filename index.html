@@ -218,8 +218,18 @@
         #workspace-view:not(.hidden) { grid-template-columns: 1fr !important; height: auto !important; gap: 1.25rem !important; }
         #workspace-view > section { height: auto; min-height: 0; overflow-y: visible; }
     }
+    .header-brand-link { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 8px; }
+    .header-brand-link:hover .logo-mark { transform: scale(1.06); }
+    .logo-mark { width: 28px; height: 28px; flex-shrink: 0; display: block; transition: transform 0.12s; }
     .header-brand { color: var(--text) !important; }
-    @media (max-width: 820px) { .header-brand { display: none; } }
+    @media (max-width: 820px) { .header-brand { display: none; } .header-brand-link { gap: 0; } .logo-mark { width: 24px; height: 24px; } }
+    @media (max-width: 520px) {
+        header { height: 56px !important; }
+        header > div:first-child { flex-wrap: nowrap !important; padding: 0 10px !important; gap: 6px !important; }
+        header #btn-toggle-catalog, header #btn-random-task { font-size: 12px !important; white-space: nowrap; }
+        header #btn-open-guide { padding: 4px 8px !important; font-size: 12px !important; white-space: nowrap; }
+        .logo-mark { width: 22px !important; height: 22px !important; }
+    }
 
     /* Drawer «Информация» */
     #trainer-shell.info-open #info-panel { width: min(92vw, 390px); top: var(--header-h, 56px); border-color: var(--border); background-color: var(--surface); box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5); }
@@ -323,7 +333,13 @@
     <header class="sticky top-0 z-30 bg-[#111215]/95 backdrop-blur border-b border-[#2a2d35]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-[3.5rem] py-2 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 sm:gap-4">
-                <span class="text-sm font-semibold text-[#e6e8ec] header-brand">Тренажёр запросов 1С</span>
+                <button id="brand-home" type="button" class="header-brand-link" title="Тренажёр запросов 1С — все задачи" aria-label="Тренажёр запросов 1С — все задачи">
+                    <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#f6d98a" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+                        <rect x="4" y="4" width="56" height="56" rx="14" fill="#c2482f" stroke="#3a3a3a" stroke-width="1"/>
+                        <path transform="translate(16.29 17)" d="M3.26 0L3.26 30L9.56 30L9.56 0Z M20.23 0L7.76 14.23L20.7 30L28.16 30L15.09 14.06L27.51 0Z" fill="#ffffff" stroke="none"/>
+                    </svg>
+                    <span class="text-sm font-semibold text-[#e6e8ec] header-brand">Тренажёр запросов 1С</span>
+                </button>
                 <button id="btn-toggle-catalog" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#e6e8ec] hover:text-[#f5c518] border-b-2 border-[#e6e8ec] hover:border-[#f5c518] pb-0.5 transition-colors cursor-pointer">
                     <span id="toggle-catalog-text">← Все задачи</span>
                 </button>
@@ -3808,6 +3824,7 @@
      * =========================================================================
      */
     $('btn-toggle-catalog').addEventListener('click', () => setView(state.view === 'catalog' ? 'workspace' : 'catalog'));
+    $('brand-home').addEventListener('click', () => { if (state.view !== 'catalog') setView('catalog'); });
 
     $('btn-random-task').addEventListener('click', () => {
         const pool = TASKS.filter(t => t.id !== state.currentTaskId);
