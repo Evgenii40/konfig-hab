@@ -57,11 +57,30 @@
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Информация слева, разделами по запросам */
-        #trainer-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-        #trainer-shell.info-open { grid-template-columns: 340px minmax(0, 1fr); }
+        /* Максимальная ширина страницы */
+        #trainer-main { max-width: 1560px; padding-left: 24px; padding-right: 24px; }
+        @media (max-width: 1023px) {
+            #trainer-main { padding-left: 16px; padding-right: 16px; }
+        }
+
+        /* Рабочая область: две колонки с независимой прокруткой */
+        #trainer-shell { display: block; }
+        #workspace-view:not(.hidden) { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
+        #workspace-view > section { min-width: 0; }
+
+        @media (min-width: 1024px) {
+            #trainer-main { padding-top: 0; padding-bottom: 0; }
+            #workspace-view:not(.hidden) { grid-template-columns: minmax(420px, 1fr) minmax(460px, 1fr); gap: 20px; height: calc(100vh - 60px); align-items: stretch; }
+            #workspace-view > section { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+            #action-bar { position: sticky; bottom: 0; z-index: 6; background-color: #191b20; padding-top: 0.5rem; padding-bottom: 0.25rem; }
+        }
+        #catalog-view:not(.hidden) { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+
+        /* Выдвижная панель информации слева */
         #info-panel { display: none; }
-        #trainer-shell.info-open #info-panel { display: flex; flex-direction: column; gap: 0.75rem; position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; background-color: #191b20; border: 1px solid #2a2d35; border-radius: 0.75rem; padding: 1rem; }
+        #trainer-shell.info-open #info-panel { display: flex; position: fixed; left: 0; top: var(--header-h, 60px); bottom: 0; z-index: 50; width: 380px; max-width: 92vw; flex-direction: column; gap: 0.75rem; overflow-y: auto; background-color: #191b20; border-right: 1px solid #2a2d35; border-top: 1px solid #2a2d35; border-radius: 0 0.75rem 0.75rem 0; padding: 1rem; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45); }
+        #info-backdrop { position: fixed; left: 0; right: 0; top: var(--header-h, 60px); bottom: 0; z-index: 40; background-color: rgba(0, 0, 0, 0.45); }
+        #btn-open-guide.info-active { background-color: rgba(245, 197, 24, 0.14); border-color: #f5c518; color: #f5c518; }
         #info-topics details { border: 1px solid #2a2d35; border-radius: 0.5rem; background-color: #14161a; }
         #info-topics details + details { margin-top: 0.4rem; }
         #info-topics summary { cursor: pointer; padding: 0.55rem 0.7rem; font-size: 0.8rem; font-weight: 600; color: #e6e8ec; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -74,10 +93,37 @@
         #info-topics .info-body ul { margin: 0.5rem 0; }
         #info-topics .info-body code { color: #f5c518; font-family: Consolas, monospace; word-break: break-word; }
         #info-topics .info-body .rounded-lg { margin: 0.5rem 0; font-size: 11px; }
-        @media (max-width: 1279px) {
-            #trainer-shell.info-open { grid-template-columns: minmax(0, 1fr); }
-            #trainer-shell.info-open #info-panel { position: static; max-height: 60vh; }
-        }
+
+        /* Нижняя панель кнопок и правый верхний угол редактора */
+        #action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.25rem; }
+        #action-bar-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+        #editor-header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; }
+        #editor-header-actions #btn-clear { padding: 0.3rem 0.65rem; font-size: 0.72rem; line-height: 1.25; background-color: #14161a; }
+        #btn-next-task.is-success { background-color: #22c55e; border-color: #22c55e; color: #111215; font-weight: 600; }
+        #btn-next-task.is-success:enabled:hover { background-color: #16a34a; }
+
+        /* Чипы вставки по категориям */
+        #keywords-palette .chip-btn { border-color: rgba(245, 197, 24, 0.28); color: #d8c67a; }
+        #fields-palette .chip-btn { border-color: rgba(96, 165, 250, 0.28); color: #9ec5fe; }
+        #symbols-palette .chip-btn { border-color: rgba(34, 197, 94, 0.26); color: #9bd7b5; }
+        #keywords-palette .chip-btn:hover, #fields-palette .chip-btn:hover, #symbols-palette .chip-btn:hover { color: #ffffff; border-color: #464c5a; }
+
+        /* Таблицы: даты и числа не переносятся, числа выровнены вправо */
+        #source-tables-container td, #source-tables-container th,
+        #expected-table-wrapper td, #expected-table-wrapper th,
+        #actual-table-wrapper td, #actual-table-wrapper th { white-space: nowrap; }
+        #source-tables-container td.text-right, #source-tables-container th.text-right,
+        #expected-table-wrapper td.text-right, #expected-table-wrapper th.text-right,
+        #actual-table-wrapper td.text-right, #actual-table-wrapper th.text-right { text-align: right; font-variant-numeric: tabular-nums; }
+        #source-tables-container .overflow-x-auto, #expected-table-wrapper, #actual-table-wrapper { max-width: 100%; overflow-x: auto; }
+
+        /* Правый редактор */
+        #query-editor { line-height: 1.65; font-size: 14px; letter-spacing: 0.01em; }
+        #query-editor::placeholder { color: #7b8391; opacity: 1; }
+
+        /* Бейдж в мета-строке */
+        #task-meta-text { flex: 1 1 auto; min-width: 0; }
+        #task-solved-badge { text-transform: none; letter-spacing: normal; }
     </style>
     <style id="tailwind-inline">
 *, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, system-ui, -apple-system, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, Fira Code, Consolas, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mt-1{margin-top:0.25rem}.mb-1{margin-bottom:0.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-8{height:2rem}.h-\[1px\]{height:1px}.h-full{height:100%}.max-h-\[85vh\]{max-height:85vh}.min-h-\[140px\]{min-height:140px}.min-h-\[3\.5rem\]{min-height:3.5rem}.min-h-screen{min-height:100vh}.w-16{width:4rem}.w-4{width:1rem}.w-8{width:2rem}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.cursor-pointer{cursor:pointer}.resize-y{resize:vertical}.list-decimal{list-style-type:decimal}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-3\.5{gap:0.875rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-\[\#2a2d35\]\/60 > :not([hidden]) ~ :not([hidden]){border-color:rgb(42 45 53 / 0.6)}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.whitespace-pre-wrap{white-space:pre-wrap}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded{border-radius:0.25rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-\[\#22c55e\]\/30{border-color:rgb(34 197 94 / 0.3)}.border-\[\#2a2d35\]{--tw-border-opacity:1;border-color:rgb(42 45 53 / var(--tw-border-opacity, 1))}.border-\[\#2a2d35\]\/70{border-color:rgb(42 45 53 / 0.7)}.border-\[\#e6e8ec\]{--tw-border-opacity:1;border-color:rgb(230 232 236 / var(--tw-border-opacity, 1))}.border-\[\#ef4444\]\/40{border-color:rgb(239 68 68 / 0.4)}.border-\[\#f59e0b\]\/30{border-color:rgb(245 158 11 / 0.3)}.border-\[\#f5c518\]\/25{border-color:rgb(245 197 24 / 0.25)}.border-\[\#f5c518\]\/40{border-color:rgb(245 197 24 / 0.4)}.border-\[\#22c55e\]\/25{border-color:rgb(34 197 94 / 0.25)}.border-\[\#60a5fa\]\/25{border-color:rgb(96 165 250 / 0.25)}.border-\[\#f59e0b\]\/40{border-color:rgb(245 158 11 / 0.4)}.border-\[\#f5c518\]{--tw-border-opacity:1;border-color:rgb(245 197 24 / var(--tw-border-opacity, 1))}.border-\[\#f5c518\]\/70{border-color:rgb(245 197 24 / 0.7)}.bg-\[\#111215\]{--tw-bg-opacity:1;background-color:rgb(17 18 21 / var(--tw-bg-opacity, 1))}.bg-\[\#111215\]\/95{background-color:rgb(17 18 21 / 0.95)}.bg-\[\#14161a\]{--tw-bg-opacity:1;background-color:rgb(20 22 26 / var(--tw-bg-opacity, 1))}.bg-\[\#191b20\]{--tw-bg-opacity:1;background-color:rgb(25 27 32 / var(--tw-bg-opacity, 1))}.bg-\[\#20232a\]{--tw-bg-opacity:1;background-color:rgb(32 35 42 / var(--tw-bg-opacity, 1))}.bg-\[\#22c55e\]{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-\[\#22c55e\]\/15{background-color:rgb(34 197 94 / 0.15)}.bg-\[\#2a2d35\]{--tw-bg-opacity:1;background-color:rgb(42 45 53 / var(--tw-bg-opacity, 1))}.bg-\[\#9aa0ad\]{--tw-bg-opacity:1;background-color:rgb(154 160 173 / var(--tw-bg-opacity, 1))}.bg-\[\#ef4444\]\/10{background-color:rgb(239 68 68 / 0.1)}.bg-\[\#f5c518\]{--tw-bg-opacity:1;background-color:rgb(245 197 24 / var(--tw-bg-opacity, 1))}.bg-\[\#f5c518\]\/5{background-color:rgb(245 197 24 / 0.05)}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-\[\#191b20\]\/80{background-color:rgb(25 27 32 / 0.8)}.bg-\[\#22c55e\]\/10{background-color:rgb(34 197 94 / 0.1)}.bg-\[\#60a5fa\]\/10{background-color:rgb(96 165 250 / 0.1)}.bg-\[\#f59e0b\]\/10{background-color:rgb(245 158 11 / 0.1)}.bg-\[\#f5c518\]\/10{background-color:rgb(245 197 24 / 0.1)}.bg-\[\#f5c518\]\/15{background-color:rgb(245 197 24 / 0.15)}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-0\.5{padding-bottom:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pl-5{padding-left:1.25rem}.text-left{text-align:left}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, Fira Code, Consolas, monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-\[13px\]{font-size:13px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[15px\]{font-size:15px}.text-base{font-size:1rem;line-height:1.5rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#111215\]{--tw-text-opacity:1;color:rgb(17 18 21 / var(--tw-text-opacity, 1))}.text-\[\#22c55e\]{--tw-text-opacity:1;color:rgb(34 197 94 / var(--tw-text-opacity, 1))}.text-\[\#6b7280\]{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-\[\#9aa0ad\]{--tw-text-opacity:1;color:rgb(154 160 173 / var(--tw-text-opacity, 1))}.text-\[\#cfd4dc\]{--tw-text-opacity:1;color:rgb(207 212 220 / var(--tw-text-opacity, 1))}.text-\[\#e6e8ec\]{--tw-text-opacity:1;color:rgb(230 232 236 / var(--tw-text-opacity, 1))}.text-\[\#f59e0b\]{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-\[\#f5c518\]{--tw-text-opacity:1;color:rgb(245 197 24 / var(--tw-text-opacity, 1))}.text-\[\#f87171\]{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-\[\#60a5fa\]{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-\[\#ef4444\]{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.decoration-\[\#4b5563\]{-webkit-text-decoration-color:#4b5563;text-decoration-color:#4b5563}.underline-offset-2{text-underline-offset:2px}.placeholder-\[\#4b5563\]::placeholder{--tw-placeholder-opacity:1;color:rgb(75 85 99 / var(--tw-placeholder-opacity, 1))}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:border-\[\#ef4444\]\/40:hover{border-color:rgb(239 68 68 / 0.4)}.hover\:border-\[\#f5c518\]:hover{--tw-border-opacity:1;border-color:rgb(245 197 24 / var(--tw-border-opacity, 1))}.hover\:border-\[\#464c5a\]:hover{--tw-border-opacity:1;border-color:rgb(70 76 90 / var(--tw-border-opacity, 1))}.hover\:bg-\[\#23262e\]:hover{--tw-bg-opacity:1;background-color:rgb(35 38 46 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#292d36\]:hover{--tw-bg-opacity:1;background-color:rgb(41 45 54 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#e5b50d\]:hover{--tw-bg-opacity:1;background-color:rgb(229 181 13 / var(--tw-bg-opacity, 1))}.hover\:bg-\[\#ef4444\]\/10:hover{background-color:rgb(239 68 68 / 0.1)}.hover\:bg-\[\#20232a\]\/60:hover{background-color:rgb(32 35 42 / 0.6)}.hover\:bg-\[\#20232a\]:hover{--tw-bg-opacity:1;background-color:rgb(32 35 42 / var(--tw-bg-opacity, 1))}.hover\:text-\[\#e6e8ec\]:hover{--tw-text-opacity:1;color:rgb(230 232 236 / var(--tw-text-opacity, 1))}.hover\:text-\[\#ef4444\]:hover{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.hover\:text-\[\#f5c518\]:hover{--tw-text-opacity:1;color:rgb(245 197 24 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-\[\#f5c518\]\/70:focus{border-color:rgb(245 197 24 / 0.7)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.enabled\:hover\:bg-\[\#16a34a\]:hover:enabled{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.enabled\:hover\:bg-\[\#292d36\]:hover:enabled{--tw-bg-opacity:1;background-color:rgb(41 45 54 / var(--tw-bg-opacity, 1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:gap-3{gap:0.75rem}.sm\:gap-4{gap:1rem}.sm\:p-6{padding:1.5rem}.sm\:p-5{padding:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-\[13px\]{font-size:13px}.sm\:text-\[15px\]{font-size:15px}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}}
@@ -112,7 +158,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    <main id="trainer-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
 
         <div id="self-check-warning" class="hidden mb-4 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/40 p-3.5 text-xs text-[#f87171]"></div>
 
@@ -127,25 +173,24 @@
                 </div>
                 <div id="info-topics"></div>
             </aside>
+            <div id="info-backdrop" class="hidden"></div>
             <div id="trainer-content">
 
         <!-- VIEW 1: TASK WORKSPACE -->
-        <div id="workspace-view" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div id="workspace-view">
             <!-- Left Column: Task, Params, Tables, Expected, Checklist -->
-            <section class="lg:col-span-6 bg-[#191b20] border border-[#2a2d35] rounded-xl p-5 sm:p-6 space-y-5">
-                <!-- Breadcrumb -->
+            <section class="bg-[#191b20] border border-[#2a2d35] rounded-xl p-5 sm:p-6 space-y-5">
+                <!-- Breadcrumb & Solved Badge -->
                 <div class="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-[#9aa0ad] flex items-center gap-2">
                     <span class="inline-block w-4 h-[1px] bg-[#9aa0ad]"></span>
                     <span id="task-meta-text">УРОВЕНЬ 1 • ОТБОР • НАПИСАТЬ ЗАПРОС</span>
-                </div>
-
-                <!-- Title & Solved Badge -->
-                <div class="flex items-start justify-between gap-3">
-                    <h1 id="task-title" class="text-xl sm:text-2xl font-bold text-[#e6e8ec] tracking-tight leading-snug"></h1>
                     <span id="task-solved-badge" class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#22c55e]/15 border border-[#22c55e]/30 text-[#22c55e] text-xs font-medium">
                         ✓ Решено
                     </span>
                 </div>
+
+                <!-- Title -->
+                <h1 id="task-title" class="text-xl sm:text-2xl font-bold text-[#e6e8ec] tracking-tight leading-snug"></h1>
 
                 <!-- Description -->
                 <p id="task-description" class="text-sm sm:text-[15px] text-[#cfd4dc] leading-relaxed"></p>
@@ -176,12 +221,17 @@
             </section>
 
             <!-- Right Column: Interactive Editor / Builder / Quiz -->
-            <section class="lg:col-span-6 bg-[#191b20] border border-[#2a2d35] rounded-xl p-5 sm:p-6 space-y-5">
+            <section class="bg-[#191b20] border border-[#2a2d35] rounded-xl p-5 sm:p-6 space-y-5">
                 <!-- MODE: WRITE / OPTIMIZE -->
                 <div id="mode-write" class="hidden space-y-4">
                     <div class="flex items-center justify-between gap-2">
                         <span id="editor-label" class="text-xs font-semibold tracking-wider uppercase text-[#9aa0ad]">ВАШ ЗАПРОС</span>
-                        <span class="text-xs text-[#6b7280] hidden sm:inline">Tab - отступ · Ctrl+Enter - проверить</span>
+                        <div id="editor-header-actions">
+                            <span class="text-xs text-[#6b7280] hidden sm:inline">Tab - отступ · Ctrl+Enter - проверить</span>
+                            <button id="btn-clear" class="px-4 py-2.5 rounded-lg bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-[#9aa0ad] hover:text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer">
+                                Очистить
+                            </button>
+                        </div>
                     </div>
 
                     <textarea
@@ -193,25 +243,31 @@
                     ></textarea>
 
                     <!-- Chip Palettes -->
-                    <div class="space-y-3.5">
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-medium text-[#9aa0ad]">Ключевые слова</span>
-                                <button id="btn-toggle-all-keywords" class="text-xs text-[#9aa0ad] hover:text-[#e6e8ec] underline decoration-[#4b5563] underline-offset-2 cursor-pointer">
-                                    Все слова
-                                </button>
+                    <div id="chip-panel" class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-medium text-[#9aa0ad]">Чипы для вставки</span>
+                            <button id="btn-toggle-chips" type="button" class="text-xs text-[#9aa0ad] hover:text-[#e6e8ec] underline decoration-[#4b5563] underline-offset-2 cursor-pointer">Свернуть</button>
+                        </div>
+                        <div id="chip-groups" class="space-y-3.5">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium text-[#9aa0ad]">Ключевые слова</span>
+                                    <button id="btn-toggle-all-keywords" class="text-xs text-[#9aa0ad] hover:text-[#e6e8ec] underline decoration-[#4b5563] underline-offset-2 cursor-pointer">
+                                        Все слова
+                                    </button>
+                                </div>
+                                <div id="keywords-palette" class="flex flex-wrap gap-1.5"></div>
                             </div>
-                            <div id="keywords-palette" class="flex flex-wrap gap-1.5"></div>
-                        </div>
 
-                        <div class="space-y-1.5">
-                            <span class="text-xs font-medium text-[#9aa0ad] block">Таблицы и поля</span>
-                            <div id="fields-palette" class="flex flex-wrap gap-1.5"></div>
-                        </div>
+                            <div class="space-y-1.5">
+                                <span class="text-xs font-medium text-[#9aa0ad] block">Таблицы и поля</span>
+                                <div id="fields-palette" class="flex flex-wrap gap-1.5"></div>
+                            </div>
 
-                        <div class="space-y-1.5">
-                            <span class="text-xs font-medium text-[#9aa0ad] block">Знаки и функции</span>
-                            <div id="symbols-palette" class="flex flex-wrap gap-1.5"></div>
+                            <div class="space-y-1.5">
+                                <span class="text-xs font-medium text-[#9aa0ad] block">Знаки и функции</span>
+                                <div id="symbols-palette" class="flex flex-wrap gap-1.5"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -250,22 +306,23 @@
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <button id="btn-check" class="px-5 py-2.5 rounded-lg bg-[#f5c518] hover:bg-[#e5b50d] active:scale-[0.98] text-[#111215] font-semibold text-sm transition-all cursor-pointer">
-                        Проверить
-                    </button>
-                    <button id="btn-hint" class="px-4 py-2.5 rounded-lg bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer">
-                        Подсказка
-                    </button>
-                    <button id="btn-solution" class="px-4 py-2.5 rounded-lg bg-[#20232a] enabled:hover:bg-[#292d36] border border-[#2a2d35] text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-                        Решение <span id="solution-left" class="text-[11px] font-normal text-[#9aa0ad]">3/3</span>
-                    </button>
-                    <button id="btn-clear" class="px-4 py-2.5 rounded-lg bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-[#9aa0ad] hover:text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer">
-                        Очистить
-                    </button>
-                    <button id="btn-next-task" disabled class="px-4 py-2.5 rounded-lg bg-[#22c55e] enabled:hover:bg-[#16a34a] disabled:opacity-40 disabled:cursor-not-allowed text-[#111215] font-semibold text-sm transition-colors cursor-pointer">
-                        Следующая задача →
-                    </button>
+                <div id="action-bar">
+                    <div id="action-bar-left">
+                        <button id="btn-check" class="px-5 py-2.5 rounded-lg bg-[#f5c518] hover:bg-[#e5b50d] active:scale-[0.98] text-[#111215] font-semibold text-sm transition-all cursor-pointer">
+                            Проверить
+                        </button>
+                    </div>
+                    <div id="action-bar-right">
+                        <button id="btn-hint" class="px-4 py-2.5 rounded-lg bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer">
+                            Подсказка
+                        </button>
+                        <button id="btn-solution" class="px-4 py-2.5 rounded-lg bg-[#20232a] enabled:hover:bg-[#292d36] border border-[#2a2d35] text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            Решение <span id="solution-left" class="text-[11px] font-normal text-[#9aa0ad]">3/3</span>
+                        </button>
+                        <button id="btn-next-task" disabled class="px-4 py-2.5 rounded-lg bg-[#20232a] enabled:hover:bg-[#292d36] border border-[#2a2d35] text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                            Следующая задача →
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Inline Confirmation for Solution -->
@@ -2320,6 +2377,7 @@
         $('task-description').textContent = task.description;
         $('task-solved-badge').classList.toggle('hidden', !solvedIds.has(task.id));
         $('btn-next-task').disabled = !solvedIds.has(task.id);
+        $('btn-next-task').classList.toggle('is-success', solvedIds.has(task.id));
 
         // Params
         if (task.params && Object.keys(task.params).length > 0) {
@@ -2375,6 +2433,7 @@
         $('btn-clear').textContent = task.mode === 'optimize' ? 'Сбросить к исходному' : 'Очистить';
         $('btn-solution').classList.toggle('hidden', !task.solution);
         updateSolutionButton();
+        placeClearButton(task);
 
         if (isEditorMode) {
             $('editor-label').textContent = task.mode === 'optimize' ? 'ОПТИМИЗИРУЙТЕ ЗАПРОС' : 'ВАШ ЗАПРОС';
@@ -2721,6 +2780,19 @@
         updateProgressUI();
         $('task-solved-badge').classList.remove('hidden');
         $('btn-next-task').disabled = false;
+        $('btn-next-task').classList.add('is-success');
+    }
+
+    function placeClearButton(task) {
+        const btn = $('btn-clear');
+        const isEditor = task.mode === 'write' || task.mode === 'optimize';
+        if (isEditor) {
+            const target = $('editor-header-actions');
+            if (target && btn.parentElement !== target) target.appendChild(btn);
+        } else {
+            const next = $('btn-next-task');
+            if (next && next.parentElement && btn.parentElement !== next.parentElement) next.parentElement.insertBefore(btn, next);
+        }
     }
 
     function goToNextTask() {
@@ -2820,6 +2892,7 @@
         $('workspace-view').classList.toggle('hidden', view !== 'workspace');
         $('catalog-view').classList.toggle('hidden', view !== 'catalog');
         $('toggle-catalog-text').textContent = view === 'catalog' ? '← К задаче' : '← Все задачи';
+        if (view !== 'workspace' && isInfoOpen()) closeInfoPanel();
         if (view === 'catalog') renderCatalog();
     }
 
@@ -2941,19 +3014,34 @@
     function openInfoForTask() {
         renderInfoPanel(infoTopicForTask(getCurrentTask()));
         $('trainer-shell').classList.add('info-open');
+        $('btn-open-guide').classList.add('info-active');
+        $('info-backdrop').classList.remove('hidden');
     }
 
     function closeInfoPanel() {
         $('trainer-shell').classList.remove('info-open');
+        $('btn-open-guide').classList.remove('info-active');
+        $('info-backdrop').classList.add('hidden');
     }
 
     $('btn-open-guide').addEventListener('click', () => {
         if (isInfoOpen()) closeInfoPanel(); else openInfoForTask();
     });
     $('btn-close-info').addEventListener('click', closeInfoPanel);
+    $('info-backdrop').addEventListener('click', closeInfoPanel);
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && isInfoOpen()) closeInfoPanel();
     });
+    $('btn-toggle-chips').addEventListener('click', () => {
+        const groups = $('chip-groups');
+        const collapsed = groups.classList.toggle('hidden');
+        $('btn-toggle-chips').textContent = collapsed ? 'Развернуть' : 'Свернуть';
+    });
+    function syncHeaderHeight() {
+        const header = document.querySelector('header');
+        if (header) document.documentElement.style.setProperty('--header-h', Math.round(header.getBoundingClientRect().height) + 'px');
+    }
+    window.addEventListener('resize', syncHeaderHeight);
     window.addEventListener('focus', updateSolutionButton);
 
     $('btn-check').addEventListener('click', handleCheck);
@@ -3070,6 +3158,7 @@
     });
 
     // Boot
+    syncHeaderHeight();
     updateProgressUI();
     if (SELF_CHECK_FAILED.length > 0) {
         const warning = $('self-check-warning');
