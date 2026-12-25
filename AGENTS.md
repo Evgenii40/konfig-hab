@@ -1,22 +1,15 @@
-## Development
+# Правила репозитория
 
-When starting the dev server, use background mode:
+Это одностраничный статический тренажёр запросов 1С. Исходник один -
+`index.html`; сборки, пакетного менеджера и внешних зависимостей нет.
 
-```
-astro dev --background
-```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
-
-## Documentation
-
-Full documentation: https://docs.astro.build
-
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+- Правки - только в `index.html` (и при необходимости в `README.md`).
+- Не возвращать внешние CDN, Google Fonts и любые сетевые ссылки: тренажёр
+  должен открываться офлайн.
+- После изменений открыть `index.html` в браузере или headless Chrome и
+  проверить: все 24 задачи видны, самопроверка эталонов при загрузке не пишет
+  ошибок, проверка решения и справка работают.
+- При изменении условий задач пересчитать эталонные решения и ожидаемый
+  результат; движок и задачи лежат внутри `index.html`.
+- Перед коммитом обновить `README.md`, если изменилась структура или
+  поведение сайта.
