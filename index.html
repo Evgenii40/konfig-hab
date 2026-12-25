@@ -2499,7 +2499,7 @@
         if (!columns || columns.length === 0) return '<div class="p-4 text-xs text-[#6b7280] text-center">Нет колонок</div>';
         const isNum = columns.map(c => rows.length > 0 && rows.every(r => r[c] === null || r[c] === undefined || typeof r[c] === 'number'));
         const insertable = opts.insertable === true;
-        const thInsert = c => insertable ? ` data-insert="${escapeHtml(c)}" title="Кликните, чтобы вставить в запрос"` : '';
+        const thInsert = c => insertable ? ` data-insert="${escapeHtml(c)}" data-insert-kind="field" title="Кликните, чтобы вставить в запрос"` : '';
 
         let html = '<table class="w-full text-left border-collapse">';
         html += '<thead><tr class="border-b border-[#2a2d35] bg-[#191b20]/80">';
@@ -2631,7 +2631,7 @@
             return `<div class="space-y-1.5 source-table-block" data-table-index="${i}">
                 <div class="flex flex-wrap items-baseline gap-2">
                     <span class="text-[11px] font-semibold tracking-wider uppercase text-[#9aa0ad]">${multi ? 'ТАБЛИЦА ' + (i + 1) : 'ТАБЛИЦА'}</span>
-                    <span class="source-table-name font-mono text-xs text-[#e6e8ec] bg-[#20232a] px-2 py-0.5 rounded border border-[#2a2d35] transition-colors" data-insert="${escapeHtml(t.name)}" title="Кликните, чтобы вставить в запрос">${escapeHtml(t.name)}</span>
+                    <span class="source-table-name font-mono text-xs text-[#e6e8ec] bg-[#20232a] px-2 py-0.5 rounded border border-[#2a2d35] transition-colors" data-insert="${escapeHtml(t.name)}" data-insert-kind="table" title="Кликните, чтобы вставить в запрос">${escapeHtml(t.name)}</span>
                 </div>
                 <div class="table-scroll overflow-x-auto rounded-lg border border-[#2a2d35] bg-[#14161a]">
                     ${renderDataTable(t.columns, t.rows, { insertable: true })}
@@ -2850,10 +2850,53 @@
     }
 
     // ----- Чипы: умная вставка сохраняет прежний алгоритм, обёртка обновляет подсветку и черновик ---
-    function insertAtCursor(token, isSymbol = false) {
+    function prepareFieldComma(ed) {
+        const start = ed.selectionStart, end = ed.selectionEnd;
+        if (start !== end) return;
+        const value = ed.value;
+        const before = value.slice(0, start), after = value.slice(end);
+        const ctx = scanQueryContext(before);
+        if (ctx.depth !== 0 || ctx.inStr) return;
+        if (!/^[ \t]*$/.test(after.split(/\r?\n/)[0])) return;
+        const clause = lastQueryClause(before);
+        if (!['ВЫБРАТЬ', 'СГРУППИРОВАТЬ ПО', 'УПОРЯДОЧИТЬ ПО'].includes(clause)) return;
+        const lines = before.split('\n');
+        let idx = lines.length - 1;
+        const currentEmpty = /^[ \t]*$/.test(lines[idx]);
+        if (currentEmpty) {
+            let k = idx - 1;
+            while (k >= 0 && /^[ \t]*$/.test(lines[k])) k--;
+            if (k < 0) return;
+            idx = k;
+        }
+        const raw = lines[idx];
+        const trimmed = raw.replace(/[ \t]+$/, '');
+        if (!trimmed.trim()) return;
+        if (/^[ \t]*\/\//.test(trimmed)) return;
+        if (QUERY_SELECT_HEADER_RE.test(trimmed)) return;
+        if (/^[ \t]*(СГРУППИРОВАТЬ\s+ПО|УПОРЯДОЧИТЬ\s+ПО)[ \t]*$/i.test(trimmed)) return;
+        if (/[,;(]$/.test(trimmed)) return;
+        if (/^[ \t]*(ВЫБРАТЬ|СГРУППИРОВАТЬ ПО|УПОРЯДОЧИТЬ ПО|ОБЪЕДИНИТЬ|ОБЪЕДИНИТЬ ВСЕ)[ \t]*$/i.test(trimmed)) return;
+        const lineStart = lines.slice(0, idx).reduce((acc, l) => acc + l.length + 1, 0);
+        const insertPos = lineStart + trimmed.length;
+        if (currentEmpty) {
+            ed.value = value.slice(0, insertPos) + ',' + value.slice(insertPos);
+            ed.setSelectionRange(start + 1, end + 1);
+        } else {
+            const indent = (trimmed.match(/^[ \t]*/) || ['    '])[0] || '    ';
+            const ins = ',\n' + indent;
+            ed.value = value.slice(0, insertPos) + ins + value.slice(start);
+            const pos = insertPos + ins.length;
+            ed.setSelectionRange(pos, pos);
+        }
+    }
+
+    function insertAtCursor(token, isSymbol = false, kind = null) {
+        const ed = $('query-editor');
+        const isListExpression = kind === 'field' || /^[А-ЯЁA-Z][А-ЯЁA-Z0-9_]*\($/.test(token);
+        if (isListExpression) prepareFieldComma(ed);
         insertAtCursorLegacy(token, isSymbol);
         if (token.endsWith('(')) {
-            const ed = $('query-editor');
             const pos = ed.selectionStart;
             if (ed.value[pos] !== ')') {
                 ed.value = ed.value.slice(0, pos) + ')' + ed.value.slice(pos);
@@ -3231,16 +3274,17 @@
     function renderFieldsPalette(task) {
         const items = [];
         const seen = new Set();
+        const add = (text, kind) => { if (!text || seen.has(text)) return; seen.add(text); items.push({ text, kind }); };
         if (task.params) {
-            Object.keys(task.params).forEach(p => { const s = `&${p}`; if (!seen.has(s)) { items.push(s); seen.add(s); } });
+            Object.keys(task.params).forEach(p => add(`&${p}`, 'param'));
         }
         task.tables.forEach(t => {
-            if (!seen.has(t.name)) { items.push(t.name); seen.add(t.name); }
-            t.columns.forEach(c => { if (!seen.has(c)) { items.push(c); seen.add(c); } });
+            add(t.name, 'table');
+            t.columns.forEach(c => add(c, 'field'));
         });
         const el = $('fields-palette');
-        el.innerHTML = items.map(it => `<button type="button" class="chip-btn" data-ins="${escapeHtml(it)}">${escapeHtml(it)}</button>`).join('');
-        el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => insertAtCursor(b.dataset.ins)));
+        el.innerHTML = items.map(it => `<button type="button" class="chip-btn" data-ins="${escapeHtml(it.text)}" data-kind="${it.kind}">${escapeHtml(it.text)}</button>`).join('');
+        el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => insertAtCursor(b.dataset.ins, false, b.dataset.kind)));
     }
 
     function renderSymbolsPalette() {
@@ -3370,7 +3414,7 @@
         // Запятая на верхнем уровне списка полей/группировки переносит следующее поле.
         if (isSymbol && token === ',' && top) {
             const clause = lastQueryClause(before);
-            if (clause === 'ВЫБРАТЬ' || clause === 'СГРУППИРОВАТЬ ПО') {
+            if (clause === 'ВЫБРАТЬ' || clause === 'СГРУППИРОВАТЬ ПО' || clause === 'УПОРЯДОЧИТЬ ПО') {
                 const lineStart = before.lastIndexOf('\n') + 1;
                 const indent = (before.slice(lineStart).match(/^[ \t]*/) || [''])[0] || '    ';
                 const trimmed = before.replace(/[ \t]+$/, '');
@@ -3947,8 +3991,16 @@
         if (state.autocomplete && state.autocomplete.open) {
             if (e.key === 'ArrowDown') { e.preventDefault(); state.autocomplete.active = (state.autocomplete.active + 1) % state.autocomplete.items.length; renderAutocomplete(); return; }
             if (e.key === 'ArrowUp') { e.preventDefault(); state.autocomplete.active = (state.autocomplete.active - 1 + state.autocomplete.items.length) % state.autocomplete.items.length; renderAutocomplete(); return; }
-            if (e.key === 'Tab' || (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey)) { e.preventDefault(); acceptAutocomplete(); return; }
-            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAutocomplete(); return; }
+            const acItem = state.autocomplete.items[state.autocomplete.active] || state.autocomplete.items[0];
+            const acPrefix = getAutocompleteToken().prefix;
+            const exact = !!acItem && !!acPrefix && acItem.text.toLowerCase() === acPrefix.toLowerCase();
+            if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                if (exact) { closeAutocomplete(); }
+                else { e.preventDefault(); acceptAutocomplete(); return; }
+            } else if (e.key === 'Tab') {
+                if (exact) { closeAutocomplete(); }
+                else { e.preventDefault(); acceptAutocomplete(); return; }
+            } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAutocomplete(); return; }
         }
         if ((e.ctrlKey || e.metaKey) && (e.code === 'Space' || e.key === ' ')) {
             e.preventDefault();
@@ -3976,7 +4028,7 @@
     $('query-editor').addEventListener('input', () => {
         onEditorChanged();
         const token = getAutocompleteToken();
-        if (token.prefix.length >= 1 || token.afterDot) openAutocomplete(false);
+        if (token.prefix.length >= 2 || token.afterDot) openAutocomplete(false);
         else if (state.autocomplete.open) closeAutocomplete();
     });
     $('query-editor').addEventListener('scroll', syncEditorScroll);
@@ -4011,7 +4063,7 @@
         if (target) {
             const task = getCurrentTask();
             if (task.mode === 'write' || task.mode === 'optimize') {
-                insertAtCursor(target.getAttribute('data-insert'));
+                insertAtCursor(target.getAttribute('data-insert'), false, target.getAttribute('data-insert-kind') || 'field');
             }
         }
     });
