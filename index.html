@@ -218,17 +218,22 @@
         #workspace-view:not(.hidden) { grid-template-columns: 1fr !important; height: auto !important; gap: 1.25rem !important; }
         #workspace-view > section { height: auto; min-height: 0; overflow-y: visible; }
     }
-    .header-brand-link { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 8px; }
+    .header-brand-link { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 8px; margin-left: -10px; }
     .header-brand-link:hover .logo-mark { transform: scale(1.06); }
     .logo-mark { width: 28px; height: 28px; flex-shrink: 0; display: block; transition: transform 0.12s; }
-    .header-brand { color: var(--text) !important; }
+    .brand-text-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.15; text-align: left; }
+    .brand-old-name { font-size: 15px; font-weight: 700; color: #d05a40; letter-spacing: 0.01em; white-space: nowrap; }
+    .header-brand { color: var(--text-2) !important; font-size: 11px; font-weight: 500; }
     @media (max-width: 820px) { .header-brand { display: none; } .header-brand-link { gap: 0; } .logo-mark { width: 24px; height: 24px; } }
+    @media (max-width: 560px) { .brand-old-name { display: none; } }
+    @media (max-width: 760px) { #header-progress { display: none !important; } }
     @media (max-width: 520px) {
         header { height: 56px !important; }
         header > div:first-child { flex-wrap: nowrap !important; padding: 0 10px !important; gap: 6px !important; }
         header #btn-toggle-catalog, header #btn-random-task { font-size: 12px !important; white-space: nowrap; }
         header #btn-open-guide { padding: 4px 8px !important; font-size: 12px !important; white-space: nowrap; }
         .logo-mark { width: 22px !important; height: 22px !important; }
+        .header-brand-link { margin-left: -4px !important; }
     }
 
     /* Drawer «Информация» */
@@ -338,7 +343,10 @@
                         <rect x="4" y="4" width="56" height="56" rx="14" fill="#c2482f" stroke="#3a3a3a" stroke-width="1"/>
                         <path transform="translate(16.29 17)" d="M3.26 0L3.26 30L9.56 30L9.56 0Z M20.23 0L7.76 14.23L20.7 30L28.16 30L15.09 14.06L27.51 0Z" fill="#ffffff" stroke="none"/>
                     </svg>
-                    <span class="text-sm font-semibold text-[#e6e8ec] header-brand">Тренажёр запросов 1С</span>
+                    <span class="brand-text-stack">
+                        <span class="brand-old-name">Конфиг Хаб</span>
+                        <span class="header-brand">Тренажёр запросов 1С</span>
+                    </span>
                 </button>
                 <button id="btn-toggle-catalog" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#e6e8ec] hover:text-[#f5c518] border-b-2 border-[#e6e8ec] hover:border-[#f5c518] pb-0.5 transition-colors cursor-pointer">
                     <span id="toggle-catalog-text">← Все задачи</span>
@@ -348,7 +356,7 @@
                     <select id="task-quick-switch" aria-label="Быстрое переключение задач" title="Перейти к задаче"></select>
                     <button id="btn-header-next" type="button" class="task-nav-btn" title="Следующая задача" aria-label="Следующая задача">→</button>
                 </div>
-                <div class="hidden sm:flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#191b20] border border-[#2a2d35]">
+                <div id="header-progress" class="hidden sm:flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#191b20] border border-[#2a2d35]">
                     <span class="text-xs font-medium text-[#9aa0ad]">Решено: <strong id="solved-count" class="text-[#e6e8ec]">0</strong> / <span id="total-count">24</span></span>
                     <div class="w-16 h-1.5 rounded-full bg-[#2a2d35] overflow-hidden">
                         <div id="progress-bar" class="h-full bg-[#22c55e] transition-all duration-300" style="width: 0%"></div>
