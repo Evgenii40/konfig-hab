@@ -329,47 +329,265 @@
     #solution-left { margin-left: 4px; }
     #query-editor::placeholder { color: var(--text-2) !important; }
     </style>
+    <style id="preview-mockup-layout">
+    :root { --bg-sidebar: #11141c; --pane-gap: 8px; }
+
+    /* ===== Шапка 52px в стиле макета ===== */
+    header { height: 52px !important; min-height: 52px !important; background-color: rgba(13, 15, 20, 0.96) !important; border-bottom: 1px solid var(--border) !important; padding: 0 !important; }
+    header > div:first-child { max-width: none !important; width: 100%; margin: 0 !important; padding: 0 16px !important; height: 100%; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; flex-wrap: nowrap !important; gap: 12px !important; align-items: center; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .header-brand-link { margin-left: -6px; }
+    .hdr-sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+    #header-progress { display: inline-flex !important; align-items: center; gap: 10px; height: 30px; padding: 0 11px !important; border-radius: 999px; background: var(--surface) !important; border: 1px solid var(--border) !important; font-size: 12px; color: var(--text-2) !important; white-space: nowrap; flex-shrink: 0; }
+    #header-progress > div { width: 64px !important; height: 5px !important; border-radius: 999px !important; background: var(--nested) !important; overflow: hidden; }
+    #progress-bar { height: 100% !important; border-radius: 999px; }
+    #task-nav { display: inline-flex !important; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; flex-shrink: 0; }
+    #task-nav .task-nav-btn { width: 26px; height: 26px; border-radius: 6px; border: 0; background: transparent; color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; }
+    #task-nav .task-nav-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+    #task-quick-switch { display: none !important; }
+    #btn-open-guide { display: none !important; }
+    #btn-random-task { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--text-2) !important; background: var(--surface); border: 1px solid var(--border); display: inline-flex; align-items: center; white-space: nowrap; }
+    #btn-random-task:hover { color: var(--yellow) !important; background: var(--hover); border-color: rgba(245, 197, 24, 0.35); }
+
+    /* ===== Каркас: постоянный левый сайдбар + рабочая область ===== */
+    #trainer-main { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; height: calc(100vh - 52px) !important; min-height: 0 !important; max-height: calc(100vh - 52px) !important; flex: 0 0 auto !important; overflow: hidden !important; }
+    #trainer-shell { display: flex !important; height: 100%; min-height: 0; width: 100%; align-items: stretch; }
+    #left-sidebar { width: 280px; min-width: 220px; max-width: 420px; flex: 0 0 auto; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    #sidebar-resizer, #pane-resizer { width: 8px; flex: 0 0 8px; cursor: col-resize; user-select: none; position: relative; outline: none; touch-action: none; }
+    #sidebar-resizer::after, #pane-resizer::after { content: ''; position: absolute; left: 3px; top: 50%; transform: translateY(-50%); width: 2px; height: 36px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); transition: background 0.15s, height 0.15s; }
+    #sidebar-resizer:hover::after, #sidebar-resizer.dragging::after, #sidebar-resizer:focus-visible::after,
+    #pane-resizer:hover::after, #pane-resizer.dragging::after, #pane-resizer:focus-visible::after { background: var(--blue); height: 68px; }
+    #pane-resizer::before { display: none; }
+    #trainer-content { flex: 1; min-width: 0; height: 100%; padding: 12px 14px 12px 6px; overflow: hidden; }
+    #workspace-view:not(.hidden) { display: flex !important; align-items: stretch; height: 100% !important; width: 100%; gap: 0 !important; grid-template-columns: none !important; }
+    #workspace-view > section { flex: 0 0 var(--pane-left-w, 48%); width: var(--pane-left-w, 48%); min-width: 280px; height: 100% !important; min-height: 0; overflow-y: auto !important; padding: 16px 18px !important; border-radius: 12px !important; }
+    #workspace-view > section:last-of-type { flex: 1 1 0; width: auto; min-width: 280px; }
+    #catalog-view:not(.hidden) { height: 100%; overflow-y: auto; padding: 0 6px 12px 0 !important; }
+
+    /* ===== Вкладки и список задач сайдбара ===== */
+    .sidebar-header { padding: 10px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .seg-switch { width: 100%; display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+    .seg-btn { height: 30px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; background: transparent; border: 0; }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--nested); color: var(--yellow); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+    .sidebar-content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-content.hidden { display: none !important; }
+    .search-input { width: 100%; height: 30px; padding: 0 9px; border-radius: 8px; background: var(--nested); border: 1px solid var(--border); color: var(--text); font-size: 12px; outline: none; }
+    .search-input::placeholder { color: var(--text-3); }
+    .search-input:focus { border-color: var(--border-strong); }
+    .filter-row { display: flex; gap: 6px; }
+    .filter-chip { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 11px; cursor: pointer; }
+    .filter-chip:hover { color: var(--text); background: var(--hover); }
+    .filter-chip.active { background: var(--blue-soft); border-color: rgba(96, 165, 250, 0.35); color: var(--blue); }
+    #tasks-accordion { display: flex; flex-direction: column; gap: 8px; }
+    .level-group { display: flex; flex-direction: column; gap: 4px; }
+    .level-header { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 6px 4px; color: var(--text-2); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; background: transparent; border: 0; text-align: left; }
+    .level-header:hover { color: var(--text); }
+    .level-count { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 10px; color: var(--text-3); }
+    .level-items { display: flex; flex-direction: column; gap: 3px; }
+    .task-row { display: flex; align-items: flex-start; gap: 7px; width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; text-align: left; color: var(--text-2); font-size: 12px; line-height: 1.35; cursor: pointer; background: transparent; }
+    .task-row:hover { background: var(--hover); color: var(--text); }
+    .task-row.active { background: var(--blue-soft); border-color: rgba(96, 165, 250, 0.32); color: var(--text); }
+    .task-row-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .task-status { width: 12px; flex: 0 0 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; margin-top: 2px; }
+    .st-done { color: var(--green); font-weight: 700; }
+    .st-todo, .st-draft { width: 5px; height: 5px; border-radius: 50%; display: inline-block; background: var(--text-3); }
+    .st-draft { background: var(--yellow); }
+    .mode-tag { flex: 0 0 auto; font-size: 10px; padding: 2px 5px; border-radius: 4px; white-space: nowrap; margin-top: 1px; }
+    .tag-code { background: var(--blue-soft); color: var(--blue); }
+    .tag-opt { background: var(--amber-soft); color: var(--amber); }
+    .sidebar-empty { text-align: center; padding: 20px 8px; font-size: 12px; color: var(--text-3); }
+    .sidebar-footer { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); flex-shrink: 0; }
+    .sidebar-catalog-btn { width: 100%; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--nested); color: var(--text-2); font-size: 11.5px; cursor: pointer; }
+    .sidebar-catalog-btn:hover { background: var(--hover); color: var(--text); }
+    .sidebar-info-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--yellow); flex-shrink: 0; }
+    .sidebar-info-title span { color: var(--text-3); font-weight: 500; text-transform: none; letter-spacing: 0; }
+
+    /* ===== Информация как аккордеон сайдбара ===== */
+    #info-topics { display: flex; flex-direction: column; gap: 6px; }
+    #info-topics details { border: 1px solid var(--border); border-radius: 8px; background: var(--nested); overflow: hidden; }
+    #info-topics details[open] { border-color: rgba(245, 197, 24, 0.38); }
+    #info-topics summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--text-2); cursor: pointer; list-style: none; }
+    #info-topics details[open] summary { color: var(--yellow); }
+    #info-topics summary::after { content: '+'; color: var(--text-3); font-family: monospace; flex-shrink: 0; }
+    #info-topics details[open] summary::after { content: '−'; }
+    #info-topics .guide-match-badge { margin-left: auto; font-size: 9px; padding: 1px 5px; border-radius: 999px; background: var(--yellow); color: var(--yellow-ink); font-weight: 600; white-space: nowrap; }
+    #info-topics .info-body { padding: 8px 10px 10px; border-top: 1px solid var(--border); font-size: 11.5px; line-height: 1.5; color: #cbd3e3; }
+    #info-topics .info-body p + p { margin-top: 0.5rem; }
+    #info-topics .info-body ul { margin: 0.5rem 0; padding-left: 1.1rem; list-style: disc; }
+    #info-topics .info-body li + li { margin-top: 0.2rem; }
+    #info-topics .info-body code { color: var(--purple); font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 10.5px; }
+    #info-topics .info-body .rounded-lg { margin: 0.5rem 0 0.25rem !important; overflow-x: auto; white-space: pre; font-size: 10.5px !important; padding: 8px !important; }
+    #info-topics .info-insert-btn { display: block; margin: 0 0 6px auto; padding: 2px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text-2); font-size: 10.5px; cursor: pointer; }
+    #info-topics .info-insert-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); background: var(--hover); }
+
+    /* ===== Редактор, подсказки, результат ===== */
+    .mini-btn { height: 26px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--nested); color: var(--text-2); font-size: 11px; cursor: pointer; }
+    .mini-btn:hover { background: var(--hover); color: var(--text); }
+    #hint-box { background: var(--nested) !important; border: 1px solid var(--border) !important; border-radius: 10px; padding: 12px !important; }
+    .hints-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .hint-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .hint-tab { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 11px; cursor: pointer; }
+    .hint-tab:hover { color: var(--text); background: var(--hover); }
+    .hint-tab.active { background: var(--yellow); border-color: var(--yellow); color: var(--yellow-ink); font-weight: 600; }
+    #hint-text { font-size: 12px; color: #cbd3e3; line-height: 1.55; white-space: pre-wrap; }
+    .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-2); }
+    .click-hint { font-size: 10.5px; color: var(--text-3); }
+    .row-count-badge { font-size: 10px; color: var(--text-2); background: var(--nested); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; }
+    .diff-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--text-2); margin-top: 2px; }
+    .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+    #solution-compare .cmp-title { display: flex; justify-content: space-between; align-items: center; }
+    .source-click-hint { margin-bottom: 2px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 10px); background: var(--nested); border: 1px solid var(--border-strong); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; z-index: 200; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ===== Адаптив: до 1024px сайдбар сверху, панели столбцом ===== */
+    @media (max-width: 1023px) {
+        #trainer-main { height: auto !important; overflow: visible !important; }
+        #trainer-shell { flex-direction: column !important; height: auto !important; min-height: 0; }
+        #left-sidebar { width: 100% !important; max-width: none !important; min-width: 0 !important; max-height: 360px; border-right: none; border-bottom: 1px solid var(--border); }
+        #sidebar-resizer, #pane-resizer { display: none !important; }
+        #trainer-content { height: auto !important; min-height: 0; padding: 12px !important; overflow: visible !important; }
+        #workspace-view:not(.hidden) { flex-direction: column !important; height: auto !important; gap: 12px !important; }
+        #workspace-view > section, #workspace-view > section:last-of-type { flex: none !important; width: 100% !important; min-width: 0 !important; height: auto !important; max-height: none !important; overflow-y: visible !important; }
+        #catalog-view:not(.hidden) { height: auto; overflow-y: visible; }
+        #header-progress { display: none !important; }
+        .sidebar-content { max-height: 300px; }
+    }
+    @media (max-width: 767px) {
+        header > div:first-child { padding: 0 10px !important; gap: 8px !important; }
+        .topbar-left { gap: 8px; }
+        .header-brand-link { margin-left: -2px; }
+        .logo-mark { width: 22px !important; height: 22px !important; }
+        #task-nav .task-nav-btn { width: 24px; height: 24px; }
+        #btn-random-task { padding: 0 8px; font-size: 11.5px; }
+    }
+    </style>
+    <style id="preview-kb">
+    .kb-toggle { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); font-size: 12.5px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+    .kb-toggle:hover { background: var(--hover); color: var(--text); border-color: var(--border-strong); }
+    .kb-toggle.active { background: rgba(245, 197, 24, 0.14); border-color: var(--yellow); color: var(--yellow); }
+    .sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 3px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+    .sidebar-heading-count { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 10px; color: var(--text-3); background: var(--nested); border: 1px solid var(--border); border-radius: 999px; padding: 2px 7px; letter-spacing: 0; }
+
+    .kb-backdrop { position: fixed; top: var(--header-h, 52px); left: 0; right: 0; bottom: 0; z-index: 80; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+    .kb-backdrop.hidden { display: none !important; }
+
+    .kb-drawer { position: fixed; top: var(--header-h, 52px); left: 0; bottom: 0; width: min(94vw, 1020px); z-index: 85; display: none; flex-direction: column; overflow: hidden; background: var(--surface); border-right: 1px solid var(--border); box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5); }
+    .kb-drawer.open { display: flex; }
+    .kb-head { flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .kb-head-title { flex-shrink: 0; }
+    .kb-kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+    .kb-title { font-size: 21px; font-weight: 700; line-height: 1.25; color: var(--text); }
+    .kb-search-wrap { flex: 1; display: flex; justify-content: flex-end; min-width: 0; }
+    .kb-search-input { flex: 1; max-width: 360px; margin-left: auto; height: 34px; padding: 0 11px; border-radius: 8px; background: var(--nested); border: 1px solid var(--border); color: var(--text); font-size: 13px; outline: none; }
+    .kb-search-input:focus { border-color: var(--border-strong); }
+    .kb-search-input::placeholder { color: var(--text-3); }
+    .kb-close { width: 32px !important; height: 32px !important; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+
+    .kb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+    .kb-nav { overflow-y: auto; padding: 12px 10px; border-right: 1px solid var(--border); background: var(--bg-sidebar); display: flex; flex-direction: column; gap: 14px; }
+    .kb-group { display: flex; flex-direction: column; gap: 2px; }
+    .kb-group-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); padding: 4px 8px; font-weight: 600; white-space: nowrap; }
+    .kb-nav-item { width: 100%; padding: 7px 10px; border-radius: 7px; font-size: 13px; line-height: 1.35; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px; background: transparent; border: 0; border-left: 2px solid transparent; color: var(--text-2); cursor: pointer; }
+    .kb-nav-item:hover { background: var(--hover); color: var(--text); }
+    .kb-nav-item.active { background: var(--blue-soft); color: var(--text); border-left-color: var(--yellow); }
+    .kb-match-badge { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--yellow); color: var(--yellow-ink); font-weight: 600; flex-shrink: 0; white-space: nowrap; }
+    .kb-nav-empty { font-size: 12px; color: var(--text-3); padding: 14px 8px; text-align: center; }
+
+    .kb-article { overflow-y: auto; padding: 22px 28px 28px; min-width: 0; }
+    .kb-article-inner { max-width: 68ch; }
+    .kb-article-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .kb-article-title { font-size: 21px; font-weight: 700; color: var(--text); margin: 0; line-height: 1.3; }
+    .kb-article-body { font-size: 14px; line-height: 1.65; color: #cbd3e3; }
+    .kb-article-body h3 { font-size: 15px; font-weight: 600; color: var(--text); margin: 20px 0 8px; padding-top: 0; line-height: 1.4; }
+    .kb-article-body p { margin: 0 0 10px; }
+    .kb-article-body ul { list-style: disc; padding-left: 1.25rem; margin: 8px 0 12px; }
+    .kb-article-body ol { list-style: decimal; padding-left: 1.3rem; margin: 8px 0 12px; }
+    .kb-article-body li { margin: 0; }
+    .kb-article-body li + li { margin-top: 4px; }
+    .kb-article-body strong { color: var(--text); font-weight: 600; }
+    .kb-article-body a { color: var(--blue); text-decoration: underline; }
+    .kb-article-body code { background: var(--nested); border: 1px solid var(--border); color: var(--purple); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; white-space: nowrap; }
+    .kb-article-body .overflow-x-auto { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); margin: 10px 0; }
+    .kb-article-body table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.5; }
+    .kb-article-body table td, .kb-article-body table th { padding: 8px 10px; vertical-align: top; text-align: left; border-bottom: 1px solid var(--border); color: #cbd3e3; }
+    .kb-article-body table tr { border: 0 !important; }
+    .kb-article-body table tr:last-child td { border-bottom: 0; }
+
+    .kb-code-card { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; overflow: hidden; margin: 12px 0; }
+    .kb-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; background: var(--nested); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-2); }
+    .kb-code-caption { font-weight: 600; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kb-code-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .kb-code-btn { height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); font-size: 11px; cursor: pointer; white-space: nowrap; }
+    .kb-code-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); border-color: var(--border-strong); }
+    .kb-code-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .kb-code-pre { margin: 0; padding: 12px 14px; overflow-x: auto; white-space: pre; background: var(--bg); font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 13px; line-height: 1.55; color: var(--text); }
+    .kb-code-pre code { background: transparent !important; border: 0 !important; color: inherit !important; padding: 0 !important; font-size: inherit !important; border-radius: 0 !important; font-family: inherit; white-space: pre; }
+    .kb-code-pre .tok-kw { color: var(--amber); }
+    .kb-code-pre .tok-str { color: var(--green); }
+    .kb-code-pre .tok-num { color: var(--blue); }
+    .kb-code-pre .tok-bool { color: #22d3ee; }
+    .kb-code-pre .tok-param, .kb-code-pre .tok-fn { color: var(--purple); }
+    .kb-code-pre .tok-comment { color: var(--text-3); font-style: italic; }
+
+    .kb-callout { border-left: 3px solid var(--amber); background: rgba(245, 158, 11, 0.08); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; font-size: 13.5px; }
+    .kb-article-footer { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .kb-article-footer .mini-btn { height: 30px; padding: 0 10px; font-size: 12px; }
+    .kb-footer-spacer { display: inline-block; }
+    .kb-empty { padding: 24px 0; color: var(--text-2); font-size: 14px; }
+
+    @media (max-width: 767px) {
+        .kb-drawer { width: 100vw; }
+        .kb-head { flex-wrap: wrap; padding: 10px 12px; gap: 10px; }
+        .kb-search-wrap { order: 3; flex: 1 1 100%; max-width: none; justify-content: stretch; }
+        .kb-search-input { max-width: none; }
+        .kb-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+        .kb-nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: none; border-bottom: 1px solid var(--border); padding: 8px; gap: 6px; align-items: center; }
+        .kb-group { flex-direction: row; gap: 6px; flex-shrink: 0; }
+        .kb-group-title { display: none; }
+        .kb-nav-item { width: auto; white-space: nowrap; border-left: 0; }
+        .kb-nav-item.active { border-left-color: transparent; box-shadow: inset 0 0 0 1px var(--yellow); }
+        .kb-article { padding: 16px 14px 22px; }
+        .kb-toggle { padding: 0 8px; font-size: 11px; height: 28px; }
+    }
+    </style>
 </head>
+
+
 
 
 <body class="min-h-screen flex flex-col">
 
     <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-30 bg-[#111215]/95 backdrop-blur border-b border-[#2a2d35]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-[3.5rem] py-2 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 sm:gap-4">
+    <header class="topbar sticky top-0 z-30" id="app-header">
+        <div class="topbar-inner flex items-center justify-between">
+            <div class="topbar-left">
                 <button id="brand-home" type="button" class="header-brand-link" title="Тренажёр запросов 1С — все задачи" aria-label="Тренажёр запросов 1С — все задачи">
-                    <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#f6d98a" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
-                        <rect x="4" y="4" width="56" height="56" rx="14" fill="#c2482f" stroke="#3a3a3a" stroke-width="1"/>
-                        <path transform="translate(16.29 17)" d="M3.26 0L3.26 30L9.56 30L9.56 0Z M20.23 0L7.76 14.23L20.7 30L28.16 30L15.09 14.06L27.51 0Z" fill="#ffffff" stroke="none"/>
-                    </svg>
-                    <span class="brand-text-stack">
-                        <span class="brand-old-name">Конфиг Хаб</span>
-                        <span class="header-brand">Тренажёр запросов 1С</span>
-                    </span>
-                </button>
-                <button id="btn-toggle-catalog" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#e6e8ec] hover:text-[#f5c518] border-b-2 border-[#e6e8ec] hover:border-[#f5c518] pb-0.5 transition-colors cursor-pointer">
-                    <span id="toggle-catalog-text">← Все задачи</span>
-                </button>
-                <div id="task-nav">
-                    <button id="btn-prev-task" type="button" class="task-nav-btn" title="Предыдущая задача" aria-label="Предыдущая задача">←</button>
-                    <select id="task-quick-switch" aria-label="Быстрое переключение задач" title="Перейти к задаче"></select>
-                    <button id="btn-header-next" type="button" class="task-nav-btn" title="Следующая задача" aria-label="Следующая задача">→</button>
+                                    <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#f6d98a" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+                                        <rect x="4" y="4" width="56" height="56" rx="14" fill="#c2482f" stroke="#3a3a3a" stroke-width="1"/>
+                                        <path transform="translate(16.29 17)" d="M3.26 0L3.26 30L9.56 30L9.56 0Z M20.23 0L7.76 14.23L20.7 30L28.16 30L15.09 14.06L27.51 0Z" fill="#ffffff" stroke="none"/>
+                                    </svg>
+                                    <span class="brand-text-stack">
+                                        <span class="brand-old-name">Конфиг Хаб</span>
+                                        <span class="header-brand">Тренажёр запросов 1С</span>
+                                    </span>
+                                </button>
+                <div class="hdr-sep"></div>
+                <div id="header-progress" class="progress-pill">
+                    <span>Решено: <strong id="solved-count">0</strong> / <span id="total-count">24</span></span>
+                    <div class="progress-track"><div id="progress-bar" class="progress-fill" style="width: 0%"></div></div>
                 </div>
-                <div id="header-progress" class="hidden sm:flex items-center gap-2.5 px-3 py-1 rounded-full bg-[#191b20] border border-[#2a2d35]">
-                    <span class="text-xs font-medium text-[#9aa0ad]">Решено: <strong id="solved-count" class="text-[#e6e8ec]">0</strong> / <span id="total-count">24</span></span>
-                    <div class="w-16 h-1.5 rounded-full bg-[#2a2d35] overflow-hidden">
-                        <div id="progress-bar" class="h-full bg-[#22c55e] transition-all duration-300" style="width: 0%"></div>
-                    </div>
+                <div id="task-nav" class="nav-arrows">
+                    <button id="btn-prev-task" type="button" class="task-nav-btn nav-arrow-btn" title="Предыдущая задача" aria-label="Предыдущая задача">←</button>
+                    <button id="btn-header-next" type="button" class="task-nav-btn nav-arrow-btn" title="Следующая задача" aria-label="Следующая задача">→</button>
                 </div>
+                <button id="btn-open-kb" type="button" class="kb-toggle" title="Открыть базу знаний" aria-label="База знаний" aria-expanded="false">База знаний</button>
             </div>
-            <div class="flex items-center gap-2.5 sm:gap-3">
-                <button id="btn-open-guide" class="px-3 py-1.5 rounded-lg bg-[#191b20] hover:bg-[#23262e] border border-[#2a2d35] text-xs sm:text-sm font-medium text-[#e6e8ec] transition-colors cursor-pointer">
-                    Информация
-                </button>
-                <button id="btn-random-task" class="inline-flex items-center gap-1 text-sm font-medium text-[#e6e8ec] hover:text-[#f5c518] border-b-2 border-[#e6e8ec] hover:border-[#f5c518] pb-0.5 transition-colors cursor-pointer">
-                    <span>Случайная задача →</span>
-                </button>
+            <div class="topbar-right">
+                <button id="btn-random-task" type="button" class="btn-random">Случайная задача →</button>
             </div>
         </div>
     </header>
@@ -380,17 +598,25 @@
         <div id="self-check-warning" class="hidden mb-4 rounded-lg bg-[#ef4444]/10 border border-[#ef4444]/40 p-3.5 text-xs text-[#f87171]"></div>
 
         <div id="trainer-shell">
-            <aside id="info-panel" aria-label="Информация по запросам">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#f5c518]">Информация</div>
-                        <div class="text-sm font-bold text-[#e6e8ec]">Разделы по запросам</div>
-                    </div>
-                    <button id="btn-close-info" type="button" class="w-8 h-8 rounded-lg bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-[#9aa0ad] hover:text-white flex items-center justify-center cursor-pointer" aria-label="Скрыть информацию">✕</button>
+            <aside id="left-sidebar" aria-label="Задачи">
+                <div class="sidebar-header">
+                    <div class="sidebar-heading"><span>Задачи</span><span id="sidebar-task-count" class="sidebar-heading-count">24</span></div>
                 </div>
-                <div id="info-topics"></div>
+                <div id="sidebar-tasks-view" class="sidebar-content">
+                    <input id="task-search" class="search-input" type="text" placeholder="Поиск задачи..." aria-label="Поиск задачи" autocomplete="off" />
+                    <div class="filter-row">
+                        <button id="flt-all" type="button" class="filter-chip active">Все</button>
+                        <button id="flt-todo" type="button" class="filter-chip">Нерешённые</button>
+                    </div>
+                    <div id="tasks-accordion"></div>
+                </div>
+                <div class="sidebar-footer">
+                    <button id="btn-toggle-catalog" type="button" class="sidebar-catalog-btn" title="Каталог задач и экспорт/импорт прогресса">
+                        <span id="toggle-catalog-text">Каталог и прогресс</span>
+                    </button>
+                </div>
             </aside>
-            <div id="info-backdrop" class="hidden"></div>
+            <div id="sidebar-resizer" class="resizer" role="separator" aria-orientation="vertical" aria-label="Изменить ширину левой панели" tabindex="0" title="Ширина панели задач (220–420 px); двойной клик — сброс"></div>
             <div id="trainer-content">
 
         <!-- VIEW 1: TASK WORKSPACE -->
@@ -445,7 +671,7 @@
                 <div id="mode-write" class="hidden space-y-4">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <span id="editor-label" class="text-xs font-semibold tracking-wider uppercase text-[#9aa0ad]">ВАШ ЗАПРОС</span>
-                        <span class="text-xs text-[#6b7280] hidden sm:inline">Shift+Enter — выполнить · Ctrl+Enter — проверить</span>
+                        <span class="text-xs text-[#6b7280] hidden sm:inline">Shift+Enter · Ctrl+Enter</span>
                         <div id="editor-header-actions">
                             <button id="btn-copy-query" type="button" class="px-2 py-1 rounded-md bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-[#9aa0ad] hover:text-[#e6e8ec] text-xs cursor-pointer">Копировать</button>
                             <button id="btn-clear" class="px-4 py-2.5 rounded-lg bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-[#9aa0ad] hover:text-[#e6e8ec] font-medium text-sm transition-colors cursor-pointer">
@@ -568,7 +794,10 @@
 
                 <!-- Hint Box -->
                 <div id="hint-box" class="hidden fade-in rounded-lg bg-[#20232a] border border-[#2a2d35] p-4 space-y-2">
-                    <div id="hint-title" class="text-xs font-semibold uppercase tracking-wider text-[#f5c518] hint-title">Подсказка</div>
+                    <div class="hints-top">
+                        <div id="hint-tabs" class="hint-tabs"></div>
+                        <button id="btn-close-hints" type="button" class="mini-btn hint-close" aria-label="Закрыть подсказку">×</button>
+                    </div>
                     <p id="hint-text" class="text-sm text-[#cfd4dc] leading-relaxed"></p>
                 </div>
 
@@ -587,9 +816,17 @@
                     <button id="btn-compare-solution" type="button" class="hidden px-3 py-1.5 rounded-lg bg-[#20232a] hover:bg-[#292d36] border border-[#2a2d35] text-xs font-medium text-[#e6e8ec] cursor-pointer">Сравнить с эталоном</button>
                     <div id="solution-compare" class="hidden"></div>
                     <div id="actual-output-wrap" class="hidden space-y-2">
-                        <div class="text-xs font-semibold tracking-wider uppercase text-[#9aa0ad]">РЕЗУЛЬТАТ ВАШЕГО ЗАПРОСА</div>
+                        <div class="section-bar">
+                            <span class="section-label">Результат запроса</span>
+                            <span id="actual-count" class="row-count-badge">0 строк</span>
+                        </div>
                         <div id="diff-summary" class="hidden"></div>
                         <div id="actual-table-wrapper" class="overflow-x-auto rounded-lg border border-[#2a2d35] bg-[#14161a]"></div>
+                        <div id="diff-legend" class="diff-legend hidden">
+                            <span><i class="leg-dot" style="background:rgba(34,197,94,0.45);border:1px solid #22c55e;"></i>Совпало</span>
+                            <span><i class="leg-dot" style="background:rgba(239,68,68,0.45);border:1px solid #ef4444;"></i>Лишняя строка / ошибка</span>
+                            <span><i class="leg-dot" style="background:rgba(245,197,24,0.2);border:1px dashed #f5c518;"></i>Пропущенная строка</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -627,6 +864,29 @@
             </div>
         </div>
     </main>
+
+    <div id="kb-backdrop" class="kb-backdrop hidden"></div>
+    <aside id="kb-drawer" class="kb-drawer" aria-label="База знаний" aria-hidden="true">
+        <div class="kb-head">
+            <div class="kb-head-title">
+                <div class="kb-kicker">Справочник 1С</div>
+                <div class="kb-title">База знаний</div>
+            </div>
+            <div class="kb-search-wrap">
+                <input id="kb-search" class="kb-search-input" type="search"
+                       placeholder="Поиск по темам, функциям, std657..."
+                       aria-label="Поиск по базе знаний" autocomplete="off" />
+            </div>
+            <button id="btn-close-kb" type="button" class="mini-btn kb-close"
+                    aria-label="Закрыть базу знаний" title="Закрыть (Esc)">×</button>
+        </div>
+        <div class="kb-body">
+            <nav id="kb-nav" class="kb-nav" aria-label="Разделы базы знаний"></nav>
+            <article id="kb-article" class="kb-article"></article>
+        </div>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script>
     /**
@@ -1887,20 +2147,237 @@
      * =========================================================================
      */
     const INFO_TOPICS = [
-        { id: "basics", label: "Основы запроса", html: "\n                <div class=\"rounded-lg bg-[#f5c518]/5 border border-[#f5c518]/25 p-3.5 text-[13px]\">\n                    <strong>Запрос</strong> - это инструкция, которая говорит программе 1С, какие данные показать. В тренажёре запрос выполняется над небольшими таблицами, а его результат сравнивается с ожидаемым ответом.\n                </div>\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Что видно на экране</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><strong>Таблица</strong> слева вверху - исходные данные: колонки и строки. Это как лист Excel. Запрос берёт данные только из этих таблиц.</li>\n                    <li><strong>Ожидаемый результат</strong> - таблица, которую должен вернуть ваш запрос. Совпала после нажатия «Проверить» - задача решена.</li>\n                    <li><strong>Параметры</strong> вроде <code>&amp;Дата</code> - готовые значения, которые подставляет тренажёр. Используйте их как написано, придумывать ничего не нужно.</li>\n                    <li><strong>Палитра слов</strong> - кнопки с ключевыми словами, полями и знаками. Нажатие вставляет слово туда, где стоит курсор. То же самое можно просто напечатать.</li>\n                    <li><strong>«Проверить»</strong> выполняет ваш запрос и сравнивает с ожидаемым результатом. <strong>«Подсказка»</strong> даёт направление, <strong>«Решение»</strong> показывает готовый ответ (не больше 3 раз в день), <strong>«Очистить»</strong> стирает введённое.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Словарь новичка</h3>\n                <div class=\"overflow-x-auto rounded-lg border border-[#2a2d35] bg-[#14161a]\">\n                    <table class=\"w-full text-left border-collapse text-[13px]\">\n                        <tbody class=\"divide-y divide-[#2a2d35]/60\">\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top w-44\">Справочник</td>\n                                <td class=\"px-3.5 py-2\">Список однотипных записей. Пример: <code>Справочник.Контрагенты</code> - Альфа-Трейд, Бета-Снаб и другие. У записи есть <code>Ссылка</code> (уникальный идентификатор) и поля: <code>Наименование</code>, <code>Город</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Документ</td>\n                                <td class=\"px-3.5 py-2\">Событие в учёте. Пример: <code>Документ.Реализация</code> - шапка с полями <code>Номер</code>, <code>Контрагент</code>; внутри - табличная часть <code>Товары</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Табличная часть</td>\n                                <td class=\"px-3.5 py-2\">Вложенная таблица документа: <code>Документ.Реализация.Товары</code> (колонки <code>Товар</code>, <code>Сумма</code>). Её поле <code>Ссылка</code> ведёт к шапке документа.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Регистр накопления</td>\n                                <td class=\"px-3.5 py-2\">Таблица для количеств и сумм: в тренажёре <code>РегистрНакопления.Продажи</code> с колонками <code>Период</code>, <code>Товар</code>, <code>Количество</code>, <code>Сумма</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Регистр сведений</td>\n                                <td class=\"px-3.5 py-2\">Таблица значений по ключу, например цены товаров. Виртуальная таблица <code>СрезПоследних</code> возвращает последнюю цену на дату.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Реквизит</td>\n                                <td class=\"px-3.5 py-2\">Обычное поле объекта: <code>Наименование</code>, <code>Город</code>, <code>Сумма</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Ссылка</td>\n                                <td class=\"px-3.5 py-2\">Идентификатор строки справочника или документа. Через ссылку строки связаны: поле <code>Контрагент</code> в документе указывает на строку справочника.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Параметр</td>\n                                <td class=\"px-3.5 py-2\">Значение, переданное в запрос: <code>&amp;Дата</code>, <code>&amp;Склад</code>. Его подставляет платформа при выполнении.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Виртуальная таблица</td>\n                                <td class=\"px-3.5 py-2\">Не хранится как обычная таблица, а рассчитывается по регистру: <code>Остатки</code>, <code>СрезПоследних</code>, <code>Обороты</code>.</td>\n                            </tr>\n                        </tbody>\n                    </table>\n                </div>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Скелет запроса</h3>\n                <div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ            ← какие колонки показать\n    Товар,\n    Сумма\nИЗ                  ← из какой таблицы взять строки\n    РегистрНакопления.Продажи\nГДЕ                 ← какие строки оставить\n    Сумма &gt; 500</div>\n                <p>Читается так: «возьми таблицу <code>РегистрНакопления.Продажи</code>, оставь строки, где <code>Сумма &gt; 500</code>, и покажи колонки <code>Товар</code> и <code>Сумма</code>».</p>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Что можно добавить к скелету</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><code>УПОРЯДОЧИТЬ ПО</code> - сортировка: <code>УПОРЯДОЧИТЬ ПО Сумма УБЫВ</code> (по убыванию) или <code>ВОЗР</code> (по возрастанию).</li>\n                    <li><code>ПЕРВЫЕ 3</code> - вывести только первые три строки; надёжно работает вместе с сортировкой.</li>\n                    <li><code>РАЗЛИЧНЫЕ</code> - убрать повторяющиеся строки результата.</li>\n                    <li><code>СГРУППИРОВАТЬ ПО</code> - объединить строки в группы по полю; агрегаты: <code>СУММА</code>, <code>КОЛИЧЕСТВО</code>, <code>СРЕДНЕЕ</code>, <code>МАКСИМУМ</code>, <code>МИНИМУМ</code>.</li>\n                    <li><code>ИМЕЮЩИЕ</code> - отбор уже посчитанных групп.</li>\n                    <li><code>КАК</code> - дать колонке имя: <code>СУММА(Сумма) КАК Выручка</code>.</li>\n                    <li><code>ПОДОБНО \"А%\"</code> - строковое условие «начинается на А»; <code>%</code> - любые символы, <code>_</code> - один любой. Строка пишется в двойных кавычках.</li>\n                    <li><code>ЕСТЬNULL(Остатки.Количество, 0)</code> - заменить пустое значение на 0.</li>\n                    <li><code>ВЫБОР КОГДА ... ТОГДА ... ИНАЧЕ ... КОНЕЦ</code> - условие внутри колонки.</li>\n                    <li><code>ОБЪЕДИНИТЬ</code> / <code>ОБЪЕДИНИТЬ ВСЕ</code> - склеить результаты двух запросов.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">В каком порядке думать</h3>\n                <ol class=\"list-decimal pl-5 space-y-1.5\">\n                    <li><strong>ИЗ</strong> - откуда берём строки.</li>\n                    <li><strong>ГДЕ</strong> - какие строки оставить.</li>\n                    <li><strong>СГРУППИРОВАТЬ ПО</strong> и <strong>ИМЕЮЩИЕ</strong> - объединить строки в группы и отобрать группы.</li>\n                    <li><strong>ВЫБРАТЬ</strong> - какие колонки показать.</li>\n                    <li><strong>УПОРЯДОЧИТЬ ПО</strong> и <strong>ПЕРВЫЕ</strong> - порядок и ограничение количества.</li>\n                </ol>\n                <p>В любом запросе обязательны только <code>ВЫБРАТЬ</code> и <code>ИЗ</code>. Переносы строк и отступы на смысл не влияют - это оформление для человека.</p>\n            " },
-        { id: "filter", label: "Отбор: ГДЕ", html: "<p>Секция <code>ГДЕ</code> оставляет только строки, для которых условие истинно.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nГДЕ\n    Сумма &gt; 500</div>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><strong>Сравнения:</strong> <code>=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>&lt;&gt;</code> (не равно).</li><li>Части условия соединяют <code>И</code>, <code>ИЛИ</code>, отрицание - <code>НЕ</code>; скобки задают порядок.</li><li><code>ГДЕ</code> работает до группировки. Отбор по сумме группы делают в <code>ИМЕЮЩИЕ</code>, а не в <code>ГДЕ</code>.</li><li>Текстовые значения пишут в двойных кавычках: <code>Товар = \"Сахар\"</code>.</li></ul>\n<p><strong>Частые ошибки:</strong> перепутать <code>&gt;</code> и <code>&gt;=</code>; написать агрегат <code>СУММА</code> в <code>ГДЕ</code>; сравнивать NULL через <code>&lt;&gt;</code> (см. раздел NULL).</p>" },
-        { id: "sort", label: "Сортировка, ПЕРВЫЕ, РАЗЛИЧНЫЕ", html: "<p>Эти слова управляют порядком, количеством и уникальностью строк.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>УПОРЯДОЧИТЬ ПО Сумма УБЫВ</code> - по убыванию, <code>ВОЗР</code> - по возрастанию. Секция ставится в конце запроса.</li><li><code>ПЕРВЫЕ N</code> - сразу после <code>ВЫБРАТЬ</code>; без сортировки нельзя предсказать, какие строки попадут.</li><li><code>РАЗЛИЧНЫЕ</code> - сразу после <code>ВЫБРАТЬ</code>, убирает одинаковые строки результата.</li><li><code>ПОДОБНО \"А%\"</code> - шаблон: <code>%</code> заменяет любые символы, <code>_</code> - ровно один. Строка пишется в двойных кавычках.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ ПЕРВЫЕ 2\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nУПОРЯДОЧИТЬ ПО\n    Сумма УБЫВ</div>" },
-        { id: "group", label: "Группировка и ИМЕЮЩИЕ", html: "<p><code>СГРУППИРОВАТЬ ПО</code> объединяет строки в группы, агрегаты считают значения в группе, <code>ИМЕЮЩИЕ</code> отбирает группы.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li>Агрегаты: <code>СУММА(Сумма)</code>, <code>КОЛИЧЕСТВО(*)</code>, <code>СРЕДНЕЕ(...)</code>, <code>МАКСИМУМ(...)</code>, <code>МИНИМУМ(...)</code>.</li><li>Все обычные поля из <code>ВЫБРАТЬ</code> должны быть перечислены в <code>СГРУППИРОВАТЬ ПО</code>.</li><li><code>ИМЕЮЩИЕ</code> - условие на группу; агрегат в <code>ГДЕ</code> писать нельзя.</li><li><code>КАК</code> даёт колонке имя: <code>СУММА(Сумма) КАК Выручка</code>.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК Выручка\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИМЕЮЩИЕ\n    СУММА(Сумма) &gt;= 1000</div>" },
-        { id: "case", label: "ВЫБОР КОГДА", html: "<p><code>ВЫБОР КОГДА ... ТОГДА ... ИНАЧЕ ... КОНЕЦ</code> вычисляет значение колонки по условию.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    Сумма,\n    ВЫБОР\n        КОГДА Сумма &gt;= 1000 ТОГДА \"Крупный\"\n        ИНАЧЕ \"Обычный\"\n    КОНЕЦ КАК Категория\nИЗ\n    РегистрНакопления.Продажи</div>\n<p>Условий <code>КОГДА</code> может быть несколько; <code>ИНАЧЕ</code> необязателен; результат удобно назвать через <code>КАК</code>.</p>" },
-        { id: "joins", label: "Связи таблиц и соединения", html: "<p>Данные лежат в разных таблицах; их связывают соединением или разыменованием через точку.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>Контрагент.Город</code> - перейти по ссылке к полю другой таблицы. В табличной части <code>Ссылка.Контрагент.Наименование</code> ведёт к шапке документа и дальше к справочнику.</li><li><code>КАК</code> - псевдоним таблицы: <code>Справочник.Номенклатура КАК Ном</code>; поля - <code>Ном.Наименование</code>.</li><li><code>ЛЕВОЕ СОЕДИНЕНИЕ</code> сохраняет все строки левой таблицы; <code>ВНУТРЕННЕЕ</code> - только совпавшие.</li><li><code>ПО</code> задаёт условие соединения.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Ном.Наименование,\n    ЕСТЬNULL(Остатки.Количество, 0) КАК Остаток\nИЗ\n    Справочник.Номенклатура КАК Ном\n    ЛЕВОЕ СОЕДИНЕНИЕ РегистрНакопления.Остатки КАК Остатки\n    ПО Ном.Наименование = Остатки.Товар</div>\n<p><strong>Ловушка:</strong> условие по правой таблице в <code>ГДЕ</code> отбрасывает строки с NULL и превращает левое соединение во внутреннее; перенесите условие в <code>ПО</code>.</p>" },
-        { id: "null", label: "NULL и ЕСТЬNULL", html: "<p><code>NULL</code> - «значения нет». Сравнение с ним не даёт истины: <code>Скидка &lt;&gt; 10</code> не вернёт строки с пустой скидкой.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>ЕСТЬ NULL</code> / <code>ЕСТЬ НЕ NULL</code> - проверка на пустое значение.</li><li><code>ЕСТЬNULL(Остатки.Количество, 0)</code> - заменить NULL на 0.</li><li>В левом соединении у ненайденных строк правой таблицы все поля NULL - это нормально.</li><li>В итоговых строках часть полей тоже может быть NULL.</li></ul>" },
-        { id: "union", label: "ОБЪЕДИНИТЬ и ВСЕ", html: "<p><code>ОБЪЕДИНИТЬ</code> склеивает результаты запросов и удаляет дубли; <code>ОБЪЕДИНИТЬ ВСЕ</code> сохраняет все строки и обычно быстрее.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li>Число колонок должно совпадать; имена берутся из первого запроса.</li><li>В общем случае стандарт рекомендует <code>ОБЪЕДИНИТЬ ВСЕ</code>, когда дубли не нужны.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ Товар, Сумма\nИЗ РегистрНакопления.Продажи\nГДЕ Товар = \"Сахар\"\nОБЪЕДИНИТЬ ВСЕ\nВЫБРАТЬ Товар, Сумма\nИЗ РегистрНакопления.Продажи\nГДЕ Сумма &gt;= 1500</div>" },
-        { id: "virtual", label: "Виртуальные таблицы", html: "<p>Виртуальная таблица рассчитывается платформой из регистра; доступные поля показаны в жёлтой заметке над таблицами задачи.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>РегистрСведений.Цены.СрезПоследних(&amp;Дата, )</code> - последняя цена на дату; поля <code>Товар</code>, <code>Цена</code>.</li><li><code>РегистрНакопления.ОстаткиТоваров.Остатки(&amp;Дата, Склад = &amp;Склад)</code> - остаток на дату; поле <code>КоличествоОстаток</code>.</li><li><code>Обороты(&amp;Начало, &amp;Конец, Авто, )</code> - обороты за период; поле <code>КоличествоОборот</code>.</li><li>Отбор по измерениям передавайте в скобки таблицы, а не в <code>ГДЕ</code> (std657): так платформа может отсечь лишние данные до расчёта.</li></ul>" },
-        { id: "batch", label: "Пакеты и временные таблицы", html: "<p>Пакет - несколько запросов через <code>;</code>. <code>ПОМЕСТИТЬ</code> сохраняет результат первого запроса во временную таблицу, следующий запрос читает её.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК Выручка\nПОМЕСТИТЬ ВТ_Выручка\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИНДЕКСИРОВАТЬ ПО\n    Товар;\n\nВЫБРАТЬ\n    Товар,\n    Выручка\nИЗ\n    ВТ_Выручка\nГДЕ\n    Выручка &gt; 500</div>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>ИНДЕКСИРОВАТЬ ПО</code> - необязательный индекс для скорости.</li><li>Временная таблица живёт в пределах пакета; результат возвращает последний <code>ВЫБРАТЬ</code> без <code>ПОМЕСТИТЬ</code>.</li><li>В тренажёре индекс требуется в учебных задачах; в реальной 1С он нужен большим таблицам, когда даёт прирост (std777).</li></ul>" },
-        { id: "totals", label: "ИТОГИ", html: "<p><code>ИТОГИ</code> добавляет в результат итоговые строки. Строк становится больше, чем в исходной таблице, - это нормально.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Склад,\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.ПродажиПоСкладам\nИТОГИ\n    СУММА(Сумма)\nПО\n    ОБЩИЕ, Склад</div>\n<p>Итоги не заменяют группировку: детальные строки остаются, а к ним добавляются итоговые.</p>" },
-        { id: "optimize", label: "Оптимизация и стандарты", html: "<p>Правильный ответ - ещё не всё: запрос должен работать на больших данных. Уровень 4 проверяет и результат, и чек-лист слева.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><strong>Параметры виртуальной таблицы</strong>: <code>Остатки(&amp;Дата, Склад = &amp;Склад)</code> вместо отбора в <code>ГДЕ</code> (std657).</li><li><strong>Соединения с подзапросами</strong>: вынесите подзапрос во временную таблицу через <code>ПОМЕСТИТЬ</code>; не соединяйте с ВТ без нужды (std655).</li><li><strong>Составной тип</strong>: <code>ВЫРАЗИТЬ(Регистратор КАК Документ.Реализация).Номер</code> (std654).</li><li><strong>ИЛИ по разным полям</strong> (std658) мешает индексам; иногда заменяется двумя <code>ВЫБРАТЬ</code> через <code>ОБЪЕДИНИТЬ ВСЕ</code>, если результат не изменится.</li><li><strong>Индекс ВТ</strong> (std777) - для большой таблицы в соединении; маленькие (менее 1000 записей) не индексируют.</li><li><strong>ОБЪЕДИНИТЬ ВСЕ</strong> в общем случае предпочтительнее <code>ОБЪЕДИНИТЬ</code> (std434).</li></ul>\n<p>Решение задач уровня: читайте чек-лист слева; меняйте одно требование за раз; зелёный баннер - всё выполнено, жёлтый - результат совпал, но структура ещё нет.</p>" },
-        { id: "howto", label: "Как решать задачи", html: "\n                <div class=\"rounded-lg bg-[#f5c518]/5 border border-[#f5c518]/25 p-3.5 text-[13px]\">\n                    Не пытайтесь угадать запрос целиком. Сначала опишите задачу своими словами, затем переводите её на язык запросов по частям.\n                </div>\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Порядок решения</h3>\n                <ol class=\"list-decimal pl-5 space-y-1.5\">\n                    <li>Прочитайте задание и подчеркните три вещи: <strong>какие колонки</strong> нужны в результате, <strong>из какой таблицы</strong> брать данные, <strong>какие строки</strong> оставить.</li>\n                    <li>Посмотрите на исходную таблицу и ожидаемый результат: какие значения должны получиться и сколько строк?</li>\n                    <li>Соберите запрос. Начните с <code>ВЫБРАТЬ ... ИЗ ...</code>; если нужен отбор, добавьте <code>ГДЕ</code>; затем группировку, сортировку или <code>ПЕРВЫЕ</code>.</li>\n                    <li>Нажмите «Проверить» и прочитайте сообщение. Если ошибка - смотрите расшифровку ниже.</li>\n                    <li>Не получилось - нажмите «Подсказка». Совсем застряли - откройте «Решение» и сравните свой запрос с ним: ищите первое место, где они разошлись.</li>\n                </ol>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Режимы тренажёра</h3>\n                <div class=\"overflow-x-auto rounded-lg border border-[#2a2d35] bg-[#14161a]\">\n                    <table class=\"w-full text-left border-collapse text-[13px]\">\n                        <tbody class=\"divide-y divide-[#2a2d35]/60\">\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top w-44\">Написать запрос</td><td class=\"px-3.5 py-2\">Ввести текст запроса в редактор и нажать «Проверить».</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Собрать из строк</td><td class=\"px-3.5 py-2\">Нажимать строки в правильном порядке; стрелки ↑ ↓ меняют порядок, ✕ убирает строку обратно. Среди строк могут быть лишние.</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Сколько строк</td><td class=\"px-3.5 py-2\">Выбрать число, которое вернёт запрос. Это задача на понимание, а не на сборку.</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Угадать результат</td><td class=\"px-3.5 py-2\">Выбрать один из вариантов ответа о том, как работает запрос.</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Оптимизация</td><td class=\"px-3.5 py-2\">Переписать уже данный запрос по стандартам 1С. Проверяются и результат, и чек-лист слева.</td></tr>\n                        </tbody>\n                    </table>\n                </div>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Что означают сообщения проверки</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><strong>«Ожидалось колонок: 2, а ваш запрос вернул: 1»</strong> - вы вывели не все поля или лишние. Сравните список после <code>ВЫБРАТЬ</code> с заданием.</li>\n                    <li><strong>«Ожидалось строк: 2, а ваш запрос вернул: 3»</strong> - неверно условие отбора или не учтены дубли. Проверьте <code>ГДЕ</code>, знаки <code>&gt;</code> / <code>&gt;=</code>, <code>РАЗЛИЧНЫЕ</code>.</li>\n                    <li><strong>«Количество строк совпадает, но значения ячеек отличаются»</strong> - проверьте порядок колонок, имена полей, вычисляемые колонки и условия.</li>\n                    <li><strong>«Поле „…“ не найдено»</strong> - опечатка или такого поля нет в исходной таблице. Посмотрите заголовки колонок слева.</li>\n                    <li><strong>«Запрос должен начинаться со слова ВЫБРАТЬ, а начинается с „…“»</strong> - перед списком полей пропущено <code>ВЫБРАТЬ</code> или лишняя <code>;</code> разделила запрос. Начните с <code>ВЫБРАТЬ поля ИЗ таблица</code>.</li>\n                    <li><strong>«После ОБЪЕДИНИТЬ должен идти следующий запрос со слова ВЫБРАТЬ…»</strong> - после <code>ОБЪЕДИНИТЬ</code> пропущена вторая часть запроса со словом <code>ВЫБРАТЬ</code>.</li>\n                    <li><strong>«Не хватает слова „…“» / «Не хватает символа „…“»</strong> - слово или знак пропущены либо стоят не на том месте; посмотрите, что написано прямо перед ошибкой.</li>\n                    <li><strong>«Не удалось разобрать выражение около „…“»</strong> - проверьте запятые, скобки и слово <code>КАК</code> рядом с этим местом.</li>\n                    <li><strong>«После запроса осталось лишнее: „…“»</strong> - чаще всего пропущена запятая между полями или секция написана не в том месте.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Подсказки, решение и прогресс</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li>«Подсказка» объясняет, с чего начать, и не раскрывает весь ответ.</li>\n                    <li>«Решение» показывает готовый запрос. Открывать его можно не больше 3 раз в день; рядом с кнопкой видно, сколько попыток осталось. Лучше сначала попробовать самому, а затем сравнить - так видно, какого именно знания не хватило.</li>\n                    <li>Решённые задачи сохраняются в браузере. В каталоге «Все задачи» есть фильтры по уровню и режиму, экспорт и импорт прогресса.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Клавиши и палитра</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><code>Tab</code> вставляет 4 пробела, <code>Ctrl+Enter</code> запускает проверку.</li>\n                    <li>Кнопки палитры вставляют слово в место курсора. Секции (<code>ВЫБРАТЬ</code>, <code>ИЗ</code>, <code>ГДЕ</code> и т. д.) начинают новую строку, запятая в списке полей переносит следующее поле, а внутри скобок переноса нет.</li>\n                    <li>При ручном вводе переносы строк и отступы необязательны - важен порядок секций.</li>\n                </ul>\n                <p class=\"text-xs text-[#9aa0ad]\">Если даже «Решение» завершается ошибкой, это, скорее всего, проблема в тренажёре, а не в вас: сообщите о ней.</p>\n            " }
-    ];
+  {
+    "id": "cheatsheet",
+    "label": "⚡ Шпаргалка по синтаксису",
+    "group": "Быстрый старт",
+    "keywords": [
+      "шпаргалка",
+      "синтаксис",
+      "шаблоны",
+      "примеры",
+      "где",
+      "первые",
+      "группировка",
+      "выбор",
+      "соединение",
+      "объединить",
+      "срезпоследних",
+      "остатки",
+      "поместить",
+      "итоги"
+    ],
+    "html": "<p>Готовые шаблоны запросов 1С. Кнопка «Вставить в редактор» добавит пример в позицию курсора, кнопка «Копировать» скопирует код.</p>\n<div data-kb-code data-kb-title=\"Отбор (ГДЕ)\">ВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nГДЕ\n    Сумма &gt; 500</div>\n<div data-kb-code data-kb-title=\"Топ-N с сортировкой (ПЕРВЫЕ + УПОРЯДОЧИТЬ ПО)\">ВЫБРАТЬ ПЕРВЫЕ 3\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nУПОРЯДОЧИТЬ ПО\n    Сумма УБЫВАЮЩИМ</div>\n<div data-kb-code data-kb-title=\"Группировка и ИМЕЮЩИЕ\">ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК СуммаПродаж\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИМЕЮЩИЕ\n    СУММА(Сумма) &gt; 500</div>\n<div data-kb-code data-kb-title=\"Условное поле (ВЫБОР КОГДА)\">ВЫБРАТЬ\n    Товар,\n    ВЫБОР\n        КОГДА Сумма &gt; 1000 ТОГДА &quot;Крупная&quot;\n        ИНАЧЕ &quot;Обычная&quot;\n    КОНЕЦ КАК Категория\nИЗ\n    РегистрНакопления.Продажи</div>\n<div data-kb-code data-kb-title=\"Разыменование через точку\">ВЫБРАТЬ\n    Контрагент.Наименование КАК Контрагент,\n    Номер\nИЗ\n    Документ.Реализация</div>\n<div data-kb-code data-kb-title=\"ЛЕВОЕ СОЕДИНЕНИЕ + ЕСТЬNULL\">ВЫБРАТЬ\n    Реализация.Номер,\n    ЕСТЬNULL(Контрагенты.Наименование, &quot;Не указан&quot;) КАК Контрагент\nИЗ\n    Документ.Реализация КАК Реализация\nЛЕВОЕ СОЕДИНЕНИЕ\n    Справочник.Контрагенты КАК Контрагенты\nПО\n    Реализация.Контрагент = Контрагенты.Ссылка</div>\n<div data-kb-code data-kb-title=\"ОБЪЕДИНИТЬ ВСЕ\">ВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nОБЪЕДИНИТЬ ВСЕ\nВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    Документ.Реализация.Товары</div>\n<div data-kb-code data-kb-title=\"Виртуальная таблица СрезПоследних\">ВЫБРАТЬ\n    Товар,\n    Цена\nИЗ\n    РегистрСведений.Цены.СрезПоследних(&amp;Дата, Товар = &amp;Товар) КАК Цены</div>\n<div data-kb-code data-kb-title=\"Виртуальная таблица Остатки с параметром отбора\">ВЫБРАТЬ\n    Склад,\n    Товар,\n    Количество\nИЗ\n    РегистрНакопления.ОстаткиТоваров.Остатки(&amp;Дата, Склад = &amp;Склад) КАК Остатки</div>\n<div data-kb-code data-kb-title=\"Пакетный запрос с ПОМЕСТИТЬ и ИНДЕКСИРОВАТЬ ПО\">ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК Сумма\nПОМЕСТИТЬ ВТПродажи\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИНДЕКСИРОВАТЬ ПО\n    Товар\n;\nВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    ВТПродажи КАК ВТПродажи</div>\n<div data-kb-code data-kb-title=\"Итоги (ИТОГИ ПО ОБЩИЕ, ...)\">ВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nИТОГИ\n    СУММА(Сумма)\nПО\n    ОБЩИЕ,\n    Товар</div>"
+  },
+  {
+    "id": "basics",
+    "label": "Основы запроса",
+    "group": "Быстрый старт",
+    "keywords": [
+      "запрос",
+      "основы",
+      "таблица",
+      "параметр",
+      "палитра",
+      "проверить",
+      "подсказка",
+      "решение",
+      "словарь",
+      "новичок",
+      "скелет"
+    ],
+    "html": "\n                <p><strong>Запрос</strong> - это инструкция, которая говорит программе 1С, какие данные показать. В тренажёре запрос выполняется над небольшими таблицами, а его результат сравнивается с ожидаемым ответом.</p>\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Что видно на экране</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><strong>Таблица</strong> слева вверху - исходные данные: колонки и строки. Это как лист Excel. Запрос берёт данные только из этих таблиц.</li>\n                    <li><strong>Ожидаемый результат</strong> - таблица, которую должен вернуть ваш запрос. Совпала после нажатия «Проверить» - задача решена.</li>\n                    <li><strong>Параметры</strong> вроде <code>&amp;Дата</code> - готовые значения, которые подставляет тренажёр. Используйте их как написано, придумывать ничего не нужно.</li>\n                    <li><strong>Палитра слов</strong> - кнопки с ключевыми словами, полями и знаками. Нажатие вставляет слово туда, где стоит курсор. То же самое можно просто напечатать.</li>\n                    <li><strong>«Проверить»</strong> выполняет ваш запрос и сравнивает с ожидаемым результатом. <strong>«Подсказка»</strong> даёт направление, <strong>«Решение»</strong> показывает готовый ответ (не больше 3 раз в день), <strong>«Очистить»</strong> стирает введённое.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Словарь новичка</h3>\n                <div class=\"overflow-x-auto rounded-lg border border-[#2a2d35] bg-[#14161a]\">\n                    <table class=\"w-full text-left border-collapse text-[13px]\">\n                        <tbody class=\"divide-y divide-[#2a2d35]/60\">\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top w-44\">Справочник</td>\n                                <td class=\"px-3.5 py-2\">Список однотипных записей. Пример: <code>Справочник.Контрагенты</code> - Альфа-Трейд, Бета-Снаб и другие. У записи есть <code>Ссылка</code> (уникальный идентификатор) и поля: <code>Наименование</code>, <code>Город</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Документ</td>\n                                <td class=\"px-3.5 py-2\">Событие в учёте. Пример: <code>Документ.Реализация</code> - шапка с полями <code>Номер</code>, <code>Контрагент</code>; внутри - табличная часть <code>Товары</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Табличная часть</td>\n                                <td class=\"px-3.5 py-2\">Вложенная таблица документа: <code>Документ.Реализация.Товары</code> (колонки <code>Товар</code>, <code>Сумма</code>). Её поле <code>Ссылка</code> ведёт к шапке документа.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Регистр накопления</td>\n                                <td class=\"px-3.5 py-2\">Таблица для количеств и сумм: в тренажёре <code>РегистрНакопления.Продажи</code> с колонками <code>Период</code>, <code>Товар</code>, <code>Количество</code>, <code>Сумма</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Регистр сведений</td>\n                                <td class=\"px-3.5 py-2\">Таблица значений по ключу, например цены товаров. Виртуальная таблица <code>СрезПоследних</code> возвращает последнюю цену на дату.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Реквизит</td>\n                                <td class=\"px-3.5 py-2\">Обычное поле объекта: <code>Наименование</code>, <code>Город</code>, <code>Сумма</code>.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Ссылка</td>\n                                <td class=\"px-3.5 py-2\">Идентификатор строки справочника или документа. Через ссылку строки связаны: поле <code>Контрагент</code> в документе указывает на строку справочника.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Параметр</td>\n                                <td class=\"px-3.5 py-2\">Значение, переданное в запрос: <code>&amp;Дата</code>, <code>&amp;Склад</code>. Его подставляет платформа при выполнении.</td>\n                            </tr>\n                            <tr>\n                                <td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Виртуальная таблица</td>\n                                <td class=\"px-3.5 py-2\">Не хранится как обычная таблица, а рассчитывается по регистру: <code>Остатки</code>, <code>СрезПоследних</code>, <code>Обороты</code>.</td>\n                            </tr>\n                        </tbody>\n                    </table>\n                </div>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Скелет запроса</h3>\n                <div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ            // какие колонки показать\n    Товар,\n    Сумма\nИЗ                  // из какой таблицы взять строки\n    РегистрНакопления.Продажи\nГДЕ                 // какие строки оставить\n    Сумма &gt; 500</div>\n                <p>Читается так: «возьми таблицу <code>РегистрНакопления.Продажи</code>, оставь строки, где <code>Сумма &gt; 500</code>, и покажи колонки <code>Товар</code> и <code>Сумма</code>».</p>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Что можно добавить к скелету</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><code>УПОРЯДОЧИТЬ ПО</code> - сортировка: <code>УПОРЯДОЧИТЬ ПО Сумма УБЫВ</code> (по убыванию) или <code>ВОЗР</code> (по возрастанию).</li>\n                    <li><code>ПЕРВЫЕ 3</code> - вывести только первые три строки; надёжно работает вместе с сортировкой.</li>\n                    <li><code>РАЗЛИЧНЫЕ</code> - убрать повторяющиеся строки результата.</li>\n                    <li><code>СГРУППИРОВАТЬ ПО</code> - объединить строки в группы по полю; агрегаты: <code>СУММА</code>, <code>КОЛИЧЕСТВО</code>, <code>СРЕДНЕЕ</code>, <code>МАКСИМУМ</code>, <code>МИНИМУМ</code>.</li>\n                    <li><code>ИМЕЮЩИЕ</code> - отбор уже посчитанных групп.</li>\n                    <li><code>КАК</code> - дать колонке имя: <code>СУММА(Сумма) КАК Выручка</code>.</li>\n                    <li><code>ПОДОБНО \"А%\"</code> - строковое условие «начинается на А»; <code>%</code> - любые символы, <code>_</code> - один любой. Строка пишется в двойных кавычках.</li>\n                    <li><code>ЕСТЬNULL(Остатки.Количество, 0)</code> - заменить пустое значение на 0.</li>\n                    <li><code>ВЫБОР КОГДА ... ТОГДА ... ИНАЧЕ ... КОНЕЦ</code> - условие внутри колонки.</li>\n                    <li><code>ОБЪЕДИНИТЬ</code> / <code>ОБЪЕДИНИТЬ ВСЕ</code> - склеить результаты двух запросов.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">В каком порядке думать</h3>\n                <ol class=\"list-decimal pl-5 space-y-1.5\">\n                    <li><strong>ИЗ</strong> - откуда берём строки.</li>\n                    <li><strong>ГДЕ</strong> - какие строки оставить.</li>\n                    <li><strong>СГРУППИРОВАТЬ ПО</strong> и <strong>ИМЕЮЩИЕ</strong> - объединить строки в группы и отобрать группы.</li>\n                    <li><strong>ВЫБРАТЬ</strong> - какие колонки показать.</li>\n                    <li><strong>УПОРЯДОЧИТЬ ПО</strong> и <strong>ПЕРВЫЕ</strong> - порядок и ограничение количества.</li>\n                </ol>\n                <p>В любом запросе обязательны только <code>ВЫБРАТЬ</code> и <code>ИЗ</code>. Переносы строк и отступы на смысл не влияют - это оформление для человека.</p>\n            "
+  },
+  {
+    "id": "howto",
+    "label": "Как решать задачи",
+    "group": "Быстрый старт",
+    "keywords": [
+      "как решать",
+      "решение",
+      "режимы",
+      "подсказки",
+      "прогресс",
+      "клавиши",
+      "палитра",
+      "ошибки"
+    ],
+    "html": "\n                <div class=\"rounded-lg bg-[#f5c518]/5 border border-[#f5c518]/25 p-3.5 text-[13px]\">\n                    Не пытайтесь угадать запрос целиком. Сначала опишите задачу своими словами, затем переводите её на язык запросов по частям.\n                </div>\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Порядок решения</h3>\n                <ol class=\"list-decimal pl-5 space-y-1.5\">\n                    <li>Прочитайте задание и подчеркните три вещи: <strong>какие колонки</strong> нужны в результате, <strong>из какой таблицы</strong> брать данные, <strong>какие строки</strong> оставить.</li>\n                    <li>Посмотрите на исходную таблицу и ожидаемый результат: какие значения должны получиться и сколько строк?</li>\n                    <li>Соберите запрос. Начните с <code>ВЫБРАТЬ ... ИЗ ...</code>; если нужен отбор, добавьте <code>ГДЕ</code>; затем группировку, сортировку или <code>ПЕРВЫЕ</code>.</li>\n                    <li>Нажмите «Проверить» и прочитайте сообщение. Если ошибка - смотрите расшифровку ниже.</li>\n                    <li>Не получилось - нажмите «Подсказка». Совсем застряли - откройте «Решение» и сравните свой запрос с ним: ищите первое место, где они разошлись.</li>\n                </ol>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Режимы тренажёра</h3>\n                <div class=\"overflow-x-auto rounded-lg border border-[#2a2d35] bg-[#14161a]\">\n                    <table class=\"w-full text-left border-collapse text-[13px]\">\n                        <tbody class=\"divide-y divide-[#2a2d35]/60\">\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top w-44\">Написать запрос</td><td class=\"px-3.5 py-2\">Ввести текст запроса в редактор и нажать «Проверить».</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Собрать из строк</td><td class=\"px-3.5 py-2\">Нажимать строки в правильном порядке; стрелки ↑ ↓ меняют порядок, ✕ убирает строку обратно. Среди строк могут быть лишние.</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Сколько строк</td><td class=\"px-3.5 py-2\">Выбрать число, которое вернёт запрос. Это задача на понимание, а не на сборку.</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Угадать результат</td><td class=\"px-3.5 py-2\">Выбрать один из вариантов ответа о том, как работает запрос.</td></tr>\n                            <tr><td class=\"px-3.5 py-2 font-semibold text-[#e6e8ec] align-top\">Оптимизация</td><td class=\"px-3.5 py-2\">Переписать уже данный запрос по стандартам 1С. Проверяются и результат, и чек-лист слева.</td></tr>\n                        </tbody>\n                    </table>\n                </div>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Что означают сообщения проверки</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><strong>«Ожидалось колонок: 2, а ваш запрос вернул: 1»</strong> - вы вывели не все поля или лишние. Сравните список после <code>ВЫБРАТЬ</code> с заданием.</li>\n                    <li><strong>«Ожидалось строк: 2, а ваш запрос вернул: 3»</strong> - неверно условие отбора или не учтены дубли. Проверьте <code>ГДЕ</code>, знаки <code>&gt;</code> / <code>&gt;=</code>, <code>РАЗЛИЧНЫЕ</code>.</li>\n                    <li><strong>«Количество строк совпадает, но значения ячеек отличаются»</strong> - проверьте порядок колонок, имена полей, вычисляемые колонки и условия.</li>\n                    <li><strong>«Поле „…“ не найдено»</strong> - опечатка или такого поля нет в исходной таблице. Посмотрите заголовки колонок слева.</li>\n                    <li><strong>«Запрос должен начинаться со слова ВЫБРАТЬ, а начинается с „…“»</strong> - перед списком полей пропущено <code>ВЫБРАТЬ</code> или лишняя <code>;</code> разделила запрос. Начните с <code>ВЫБРАТЬ поля ИЗ таблица</code>.</li>\n                    <li><strong>«После ОБЪЕДИНИТЬ должен идти следующий запрос со слова ВЫБРАТЬ…»</strong> - после <code>ОБЪЕДИНИТЬ</code> пропущена вторая часть запроса со словом <code>ВЫБРАТЬ</code>.</li>\n                    <li><strong>«Не хватает слова „…“» / «Не хватает символа „…“»</strong> - слово или знак пропущены либо стоят не на том месте; посмотрите, что написано прямо перед ошибкой.</li>\n                    <li><strong>«Не удалось разобрать выражение около „…“»</strong> - проверьте запятые, скобки и слово <code>КАК</code> рядом с этим местом.</li>\n                    <li><strong>«После запроса осталось лишнее: „…“»</strong> - чаще всего пропущена запятая между полями или секция написана не в том месте.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Подсказки, решение и прогресс</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li>«Подсказка» объясняет, с чего начать, и не раскрывает весь ответ.</li>\n                    <li>«Решение» показывает готовый запрос. Открывать его можно не больше 3 раз в день; рядом с кнопкой видно, сколько попыток осталось. Лучше сначала попробовать самому, а затем сравнить - так видно, какого именно знания не хватило.</li>\n                    <li>Решённые задачи сохраняются в браузере. В каталоге «Все задачи» есть фильтры по уровню и режиму, экспорт и импорт прогресса.</li>\n                </ul>\n\n                <h3 class=\"text-base font-semibold text-[#e6e8ec] pt-2\">Клавиши и палитра</h3>\n                <ul class=\"list-disc pl-5 space-y-1.5\">\n                    <li><code>Tab</code> вставляет 4 пробела, <code>Ctrl+Enter</code> запускает проверку.</li>\n                    <li>Кнопки палитры вставляют слово в место курсора. Секции (<code>ВЫБРАТЬ</code>, <code>ИЗ</code>, <code>ГДЕ</code> и т. д.) начинают новую строку, запятая в списке полей переносит следующее поле, а внутри скобок переноса нет.</li>\n                    <li>При ручном вводе переносы строк и отступы необязательны - важен порядок секций.</li>\n                </ul>\n                <p class=\"text-xs text-[#9aa0ad]\">Если даже «Решение» завершается ошибкой, это, скорее всего, проблема в тренажёре, а не в вас: сообщите о ней.</p>\n            "
+  },
+  {
+    "id": "filter",
+    "label": "Отбор: ГДЕ",
+    "group": "Базовый синтаксис",
+    "keywords": [
+      "где",
+      "отбор",
+      "условие",
+      "и",
+      "или",
+      "не",
+      "сравнение",
+      "подобно",
+      "null",
+      "where"
+    ],
+    "html": "<p>Секция <code>ГДЕ</code> оставляет только строки, для которых условие истинно.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nГДЕ\n    Сумма &gt; 500</div>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><strong>Сравнения:</strong> <code>=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>&lt;&gt;</code> (не равно).</li><li>Части условия соединяют <code>И</code>, <code>ИЛИ</code>, отрицание - <code>НЕ</code>; скобки задают порядок.</li><li><code>ГДЕ</code> работает до группировки. Отбор по сумме группы делают в <code>ИМЕЮЩИЕ</code>, а не в <code>ГДЕ</code>.</li><li>Текстовые значения пишут в двойных кавычках: <code>Товар = \"Сахар\"</code>.</li></ul>\n<p><strong>Частые ошибки:</strong> перепутать <code>&gt;</code> и <code>&gt;=</code>; написать агрегат <code>СУММА</code> в <code>ГДЕ</code>; сравнивать NULL через <code>&lt;&gt;</code> (см. раздел NULL).</p>"
+  },
+  {
+    "id": "sort",
+    "label": "Сортировка, ПЕРВЫЕ, РАЗЛИЧНЫЕ",
+    "group": "Базовый синтаксис",
+    "keywords": [
+      "сортировка",
+      "упорядочить",
+      "первые",
+      "различные",
+      "возр",
+      "убыв",
+      "порядок",
+      "order by"
+    ],
+    "html": "<p>Эти слова управляют порядком, количеством и уникальностью строк.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>УПОРЯДОЧИТЬ ПО Сумма УБЫВ</code> - по убыванию, <code>ВОЗР</code> - по возрастанию. Секция ставится в конце запроса.</li><li><code>ПЕРВЫЕ N</code> - сразу после <code>ВЫБРАТЬ</code>; без сортировки нельзя предсказать, какие строки попадут.</li><li><code>РАЗЛИЧНЫЕ</code> - сразу после <code>ВЫБРАТЬ</code>, убирает одинаковые строки результата.</li><li><code>ПОДОБНО \"А%\"</code> - шаблон: <code>%</code> заменяет любые символы, <code>_</code> - ровно один. Строка пишется в двойных кавычках.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ ПЕРВЫЕ 2\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nУПОРЯДОЧИТЬ ПО\n    Сумма УБЫВ</div>"
+  },
+  {
+    "id": "group",
+    "label": "Группировка и ИМЕЮЩИЕ",
+    "group": "Базовый синтаксис",
+    "keywords": [
+      "группировка",
+      "сгруппировать",
+      "имеющие",
+      "агрегат",
+      "сумма",
+      "количество",
+      "group by",
+      "having"
+    ],
+    "html": "<p><code>СГРУППИРОВАТЬ ПО</code> объединяет строки в группы, агрегаты считают значения в группе, <code>ИМЕЮЩИЕ</code> отбирает группы.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li>Агрегаты: <code>СУММА(Сумма)</code>, <code>КОЛИЧЕСТВО(*)</code>, <code>СРЕДНЕЕ(...)</code>, <code>МАКСИМУМ(...)</code>, <code>МИНИМУМ(...)</code>.</li><li>Все обычные поля из <code>ВЫБРАТЬ</code> должны быть перечислены в <code>СГРУППИРОВАТЬ ПО</code>.</li><li><code>ИМЕЮЩИЕ</code> - условие на группу; агрегат в <code>ГДЕ</code> писать нельзя.</li><li><code>КАК</code> даёт колонке имя: <code>СУММА(Сумма) КАК Выручка</code>.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК Выручка\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИМЕЮЩИЕ\n    СУММА(Сумма) &gt;= 1000</div>"
+  },
+  {
+    "id": "case",
+    "label": "ВЫБОР КОГДА",
+    "group": "Базовый синтаксис",
+    "keywords": [
+      "выбор",
+      "когда",
+      "тогда",
+      "иначе",
+      "конец",
+      "условие",
+      "case"
+    ],
+    "html": "<p><code>ВЫБОР КОГДА ... ТОГДА ... ИНАЧЕ ... КОНЕЦ</code> вычисляет значение колонки по условию.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    Сумма,\n    ВЫБОР\n        КОГДА Сумма &gt;= 1000 ТОГДА \"Крупный\"\n        ИНАЧЕ \"Обычный\"\n    КОНЕЦ КАК Категория\nИЗ\n    РегистрНакопления.Продажи</div>\n<p>Условий <code>КОГДА</code> может быть несколько; <code>ИНАЧЕ</code> необязателен; результат удобно назвать через <code>КАК</code>.</p>"
+  },
+  {
+    "id": "joins",
+    "label": "Связи таблиц и соединения",
+    "group": "Связи и объединения",
+    "keywords": [
+      "соединение",
+      "левое",
+      "внутреннее",
+      "по",
+      "связи",
+      "точка",
+      "разыменование",
+      "ссылка",
+      "join"
+    ],
+    "html": "<p>Данные лежат в разных таблицах; их связывают соединением или разыменованием через точку.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>Контрагент.Город</code> - перейти по ссылке к полю другой таблицы. В табличной части <code>Ссылка.Контрагент.Наименование</code> ведёт к шапке документа и дальше к справочнику.</li><li><code>КАК</code> - псевдоним таблицы: <code>Справочник.Номенклатура КАК Ном</code>; поля - <code>Ном.Наименование</code>.</li><li><code>ЛЕВОЕ СОЕДИНЕНИЕ</code> сохраняет все строки левой таблицы; <code>ВНУТРЕННЕЕ</code> - только совпавшие.</li><li><code>ПО</code> задаёт условие соединения.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Ном.Наименование,\n    ЕСТЬNULL(Остатки.Количество, 0) КАК Остаток\nИЗ\n    Справочник.Номенклатура КАК Ном\n    ЛЕВОЕ СОЕДИНЕНИЕ РегистрНакопления.Остатки КАК Остатки\n    ПО Ном.Наименование = Остатки.Товар</div>\n<p><strong>Ловушка:</strong> условие по правой таблице в <code>ГДЕ</code> отбрасывает строки с NULL и превращает левое соединение во внутреннее; перенесите условие в <code>ПО</code>.</p>"
+  },
+  {
+    "id": "null",
+    "label": "NULL и ЕСТЬNULL",
+    "group": "Связи и объединения",
+    "keywords": [
+      "null",
+      "естьnull",
+      "нулевой",
+      "пустые",
+      "замена",
+      "isnull"
+    ],
+    "html": "<p><code>NULL</code> - «значения нет». Сравнение с ним не даёт истины: <code>Скидка &lt;&gt; 10</code> не вернёт строки с пустой скидкой.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>ЕСТЬ NULL</code> / <code>ЕСТЬ НЕ NULL</code> - проверка на пустое значение.</li><li><code>ЕСТЬNULL(Остатки.Количество, 0)</code> - заменить NULL на 0.</li><li>В левом соединении у ненайденных строк правой таблицы все поля NULL - это нормально.</li><li>В итоговых строках часть полей тоже может быть NULL.</li></ul>"
+  },
+  {
+    "id": "union",
+    "label": "ОБЪЕДИНИТЬ и ВСЕ",
+    "group": "Связи и объединения",
+    "keywords": [
+      "объединить",
+      "все",
+      "union",
+      "пакет"
+    ],
+    "html": "<p><code>ОБЪЕДИНИТЬ</code> склеивает результаты запросов и удаляет дубли; <code>ОБЪЕДИНИТЬ ВСЕ</code> сохраняет все строки и обычно быстрее.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li>Число колонок должно совпадать; имена берутся из первого запроса.</li><li>В общем случае стандарт рекомендует <code>ОБЪЕДИНИТЬ ВСЕ</code>, когда дубли не нужны.</li></ul>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ Товар, Сумма\nИЗ РегистрНакопления.Продажи\nГДЕ Товар = \"Сахар\"\nОБЪЕДИНИТЬ ВСЕ\nВЫБРАТЬ Товар, Сумма\nИЗ РегистрНакопления.Продажи\nГДЕ Сумма &gt;= 1500</div>"
+  },
+  {
+    "id": "virtual",
+    "label": "Виртуальные таблицы",
+    "group": "Регистры и оптимизация",
+    "keywords": [
+      "виртуальная",
+      "таблица",
+      "остатки",
+      "срезпоследних",
+      "обороты",
+      "регистр",
+      "срез последних"
+    ],
+    "html": "<p>Виртуальная таблица рассчитывается платформой из регистра; доступные поля показаны в жёлтой заметке над таблицами задачи.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>РегистрСведений.Цены.СрезПоследних(&amp;Дата, )</code> - последняя цена на дату; поля <code>Товар</code>, <code>Цена</code>.</li><li><code>РегистрНакопления.ОстаткиТоваров.Остатки(&amp;Дата, Склад = &amp;Склад)</code> - остаток на дату; поле <code>КоличествоОстаток</code>.</li><li><code>Обороты(&amp;Начало, &amp;Конец, Авто, )</code> - обороты за период; поле <code>КоличествоОборот</code>.</li><li>Отбор по измерениям передавайте в скобки таблицы, а не в <code>ГДЕ</code> (std657): так платформа может отсечь лишние данные до расчёта.</li></ul>"
+  },
+  {
+    "id": "batch",
+    "label": "Пакеты и временные таблицы",
+    "group": "Регистры и оптимизация",
+    "keywords": [
+      "пакет",
+      "поместить",
+      "временная",
+      "индексировать",
+      "вт",
+      "batch"
+    ],
+    "html": "<p>Пакет - несколько запросов через <code>;</code>. <code>ПОМЕСТИТЬ</code> сохраняет результат первого запроса во временную таблицу, следующий запрос читает её.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК Выручка\nПОМЕСТИТЬ ВТ_Выручка\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИНДЕКСИРОВАТЬ ПО\n    Товар;\n\nВЫБРАТЬ\n    Товар,\n    Выручка\nИЗ\n    ВТ_Выручка\nГДЕ\n    Выручка &gt; 500</div>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><code>ИНДЕКСИРОВАТЬ ПО</code> - необязательный индекс для скорости.</li><li>Временная таблица живёт в пределах пакета; результат возвращает последний <code>ВЫБРАТЬ</code> без <code>ПОМЕСТИТЬ</code>.</li><li>В тренажёре индекс требуется в учебных задачах; в реальной 1С он нужен большим таблицам, когда даёт прирост (std777).</li></ul>"
+  },
+  {
+    "id": "totals",
+    "label": "ИТОГИ",
+    "group": "Регистры и оптимизация",
+    "keywords": [
+      "итоги",
+      "общие",
+      "итоги по",
+      "сумма",
+      "группировка",
+      "totals"
+    ],
+    "html": "<p><code>ИТОГИ</code> добавляет в результат итоговые строки. Строк становится больше, чем в исходной таблице, - это нормально.</p>\n<div class=\"rounded-lg bg-[#111215] border border-[#2a2d35] p-3.5 font-mono text-xs text-[#e6e8ec] whitespace-pre-wrap\">ВЫБРАТЬ\n    Склад,\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.ПродажиПоСкладам\nИТОГИ\n    СУММА(Сумма)\nПО\n    ОБЩИЕ, Склад</div>\n<p>Итоги не заменяют группировку: детальные строки остаются, а к ним добавляются итоговые.</p>"
+  },
+  {
+    "id": "optimize",
+    "label": "Оптимизация и стандарты",
+    "group": "Регистры и оптимизация",
+    "keywords": [
+      "оптимизация",
+      "стандарты",
+      "std",
+      "индекс",
+      "параметры",
+      "соединение",
+      "подзапрос",
+      "или",
+      "std657",
+      "std658",
+      "std655",
+      "std654",
+      "std777",
+      "std434"
+    ],
+    "html": "<p>Правильный ответ - ещё не всё: запрос должен работать на больших данных. Уровень 4 проверяет и результат, и чек-лист слева.</p>\n<ul class=\"list-disc pl-5 space-y-1.5\"><li><strong>Параметры виртуальной таблицы</strong>: <code>Остатки(&amp;Дата, Склад = &amp;Склад)</code> вместо отбора в <code>ГДЕ</code> (std657).</li><li><strong>Соединения с подзапросами</strong>: вынесите подзапрос во временную таблицу через <code>ПОМЕСТИТЬ</code>; не соединяйте с ВТ без нужды (std655).</li><li><strong>Составной тип</strong>: <code>ВЫРАЗИТЬ(Регистратор КАК Документ.Реализация).Номер</code> (std654).</li><li><strong>ИЛИ по разным полям</strong> (std658) мешает индексам; иногда заменяется двумя <code>ВЫБРАТЬ</code> через <code>ОБЪЕДИНИТЬ ВСЕ</code>, если результат не изменится.</li><li><strong>Индекс ВТ</strong> (std777) - для большой таблицы в соединении; маленькие (менее 1000 записей) не индексируют.</li><li><strong>ОБЪЕДИНИТЬ ВСЕ</strong> в общем случае предпочтительнее <code>ОБЪЕДИНИТЬ</code> (std434).</li></ul>\n<p>Решение задач уровня: читайте чек-лист слева; меняйте одно требование за раз; зелёный баннер - всё выполнено, жёлтый - результат совпал, но структура ещё нет.</p>"
+  }
+];;
     const INFO_TOPIC_BY_CATEGORY = {
         "Отбор": "filter",
         "Сортировка и ПЕРВЫЕ": "sort",
@@ -2310,9 +2787,9 @@
             explanation: 'Вернётся только 1 строка («Чай зелёный», 5). Строки с NULL не проходят проверку Скидка <> 10.'
         },
 
-        // ==================== LEVEL 4: MIDDLE+ ОПТИМИЗАЦИЯ ====================
+        // ==================== LEVEL 4: ОПТИМИЗАЦИЯ ====================
         {
-            id: 19, level: 4, levelLabel: 'Уровень 4: Middle+ Оптимизация', category: 'Параметры виртуальных таблиц',
+            id: 19, level: 4, levelLabel: 'Уровень 4: Оптимизация', category: 'Параметры виртуальных таблиц',
             mode: 'optimize', modeLabel: 'Оптимизация',
             title: 'Фильтр в параметрах ВТ вместо ГДЕ',
             description: 'Перепишите запрос по стандартам 1С: перенесите отбор по складу из секции ГДЕ внутрь параметров виртуальной таблицы Остатки(&Дата, Склад = &Склад).',
@@ -2329,7 +2806,7 @@
             solution: 'ВЫБРАТЬ\n    Товар,\n    КоличествоОстаток\nИЗ\n    РегистрНакопления.ОстаткиТоваров.Остатки(&Дата, Склад = &Склад)'
         },
         {
-            id: 20, level: 4, levelLabel: 'Уровень 4: Middle+ Оптимизация', category: 'Соединение с подзапросом',
+            id: 20, level: 4, levelLabel: 'Уровень 4: Оптимизация', category: 'Соединение с подзапросом',
             mode: 'optimize', modeLabel: 'Оптимизация',
             title: 'Вынос подзапроса в ВТ с индексом',
             description: 'По стандартам 1С нельзя соединяться с вложенным запросом. Вынесите подзапрос по продажам во временную таблицу ВТ_Продажи с ИНДЕКСИРОВАТЬ ПО Товар и соединитесь с ней.',
@@ -2353,7 +2830,7 @@
             solution: 'ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК Выручка\nПОМЕСТИТЬ ВТ_Продажи\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИНДЕКСИРОВАТЬ ПО\n    Товар;\n\nВЫБРАТЬ\n    Ном.Наименование,\n    ЕСТЬNULL(Прод.Выручка, 0) КАК Выручка\nИЗ\n    Справочник.Номенклатура КАК Ном\n    ЛЕВОЕ СОЕДИНЕНИЕ ВТ_Продажи КАК Прод\n    ПО Ном.Наименование = Прод.Товар'
         },
         {
-            id: 21, level: 4, levelLabel: 'Уровень 4: Middle+ Оптимизация', category: 'Составные типы и ВЫРАЗИТЬ',
+            id: 21, level: 4, levelLabel: 'Уровень 4: Оптимизация', category: 'Составные типы и ВЫРАЗИТЬ',
             mode: 'optimize', modeLabel: 'Оптимизация',
             title: 'Составной тип регистратора: ВЫРАЗИТЬ',
             description: 'Поле Регистратор имеет составной тип. Чтобы избежать лишних соединений ко всем типам документов, используйте ВЫРАЗИТЬ(Регистратор КАК Документ.Реализация).Номер КАК НомерДок.',
@@ -2379,7 +2856,7 @@
             solution: 'ВЫБРАТЬ\n    ВЫРАЗИТЬ(Регистратор КАК Документ.Реализация).Номер КАК НомерДок,\n    Сумма\nИЗ\n    РегистрНакопления.Движения\nГДЕ\n    Регистратор ССЫЛКА Документ.Реализация'
         },
         {
-            id: 22, level: 4, levelLabel: 'Уровень 4: Middle+ Оптимизация', category: 'Временные таблицы',
+            id: 22, level: 4, levelLabel: 'Уровень 4: Оптимизация', category: 'Временные таблицы',
             mode: 'optimize', modeLabel: 'Оптимизация',
             title: 'Индексация временной таблицы',
             description: 'Доработайте пакетный запрос: добавьте ИНДЕКСИРОВАТЬ ПО Товар при создании ВТ_Продажи. Это учебное задание на синтаксис: по std777 индекс нужен большой ВТ, когда он даёт прирост (таблицы меньше 1000 записей не индексируют).',
@@ -2394,7 +2871,7 @@
             solution: 'ВЫБРАТЬ\n    Товар,\n    СУММА(Сумма) КАК Выручка\nПОМЕСТИТЬ ВТ_Продажи\nИЗ\n    РегистрНакопления.Продажи\nСГРУППИРОВАТЬ ПО\n    Товар\nИНДЕКСИРОВАТЬ ПО\n    Товар;\n\nВЫБРАТЬ\n    Товар,\n    Выручка\nИЗ\n    ВТ_Продажи\nГДЕ\n    Выручка > 500'
         },
         {
-            id: 23, level: 4, levelLabel: 'Уровень 4: Middle+ Оптимизация', category: 'Антипаттерн ИЛИ в ГДЕ',
+            id: 23, level: 4, levelLabel: 'Уровень 4: Оптимизация', category: 'Антипаттерн ИЛИ в ГДЕ',
             mode: 'optimize', modeLabel: 'Оптимизация',
             title: 'Замена ИЛИ по разным полям на ОБЪЕДИНИТЬ',
             description: 'Условие ИЛИ по разным полям (Товар = "Сахар" ИЛИ Сумма >= 1500) мешает СУБД использовать индексы. Перепишите запрос через ОБЪЕДИНИТЬ двух отдельных запросов.',
@@ -2410,7 +2887,7 @@
             solution: 'ВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nГДЕ\n    Товар = "Сахар"\n\nОБЪЕДИНИТЬ\n\nВЫБРАТЬ\n    Товар,\n    Сумма\nИЗ\n    РегистрНакопления.Продажи\nГДЕ\n    Сумма >= 1500'
         },
         {
-            id: 24, level: 4, levelLabel: 'Уровень 4: Middle+ Оптимизация', category: 'Архитектура запросов',
+            id: 24, level: 4, levelLabel: 'Уровень 4: Оптимизация', category: 'Архитектура запросов',
             mode: 'predict', modeLabel: 'Угадать результат',
             title: 'Соединение двух виртуальных таблиц напрямую',
             description: 'В запросе соединяются напрямую РегистрНакопления.ОстаткиТоваров.Остатки и РегистрСведений.Цены.СрезПоследних. Какой подход соответствует стандартам разработки 1С?',
@@ -2510,7 +2987,14 @@
         hintLevel: 0,
         autocomplete: { open: false, items: [], active: 0 },
         filterLevel: 0, // 0 = all, 1..4
-        filterMode: 'Все'
+        filterMode: 'Все',
+        sidebarTab: 'tasks',
+        taskSearch: '',
+        taskFilter: 'all',
+        collapsedLevels: new Set(),
+        openGuideId: null,
+        kbTopicId: null,
+        kbSearch: ''
     };
 
     const $ = id => document.getElementById(id);
@@ -2563,6 +3047,8 @@
         $('total-count').textContent = TASKS.length;
         const pct = Math.round((solvedIds.size / TASKS.length) * 100);
         $('progress-bar').style.width = `${pct}%`;
+        if ($('sidebar-task-count')) $('sidebar-task-count').textContent = String(TASKS.length);
+        if (typeof renderTasksSidebar === 'function') renderTasksSidebar();
     }
 
     function getCurrentTask() {
@@ -2650,6 +3136,7 @@
             html += `<div id="source-relations"><span class="text-[11px] font-semibold uppercase tracking-wider text-[#9aa0ad]">Связи: </span>${relations.map(r => `<code>${escapeHtml(r.from)} → ${escapeHtml(r.to)}</code>`).join(' <span class="text-[#5d6578]">·</span> ')}</div>`;
         }
         const indices = active === 'all' ? task.tables.map((_, i) => i) : [active];
+        html += '<div class="click-hint source-click-hint">Клик по имени таблицы или заголовку колонки — вставить в запрос</div>';
         html += indices.map(i => {
             const t = task.tables[i];
             return `<div class="space-y-1.5 source-table-block" data-table-index="${i}">
@@ -2683,8 +3170,8 @@
         closeAutocomplete();
         clearEditorError();
         $('hint-box').classList.add('hidden');
-        $('hint-title').textContent = 'Подсказка';
-        $('btn-hint').textContent = 'Подсказка 1/3';
+        $('btn-hint').textContent = 'Подсказка';
+        if ($('hint-tabs')) $('hint-tabs').innerHTML = '';
         if ($('task-quick-switch')) $('task-quick-switch').value = String(task.id);
         syncTaskNavButtons();
 
@@ -2766,7 +3253,12 @@
         }
 
         setView('workspace');
-        if (isInfoOpen()) renderInfoPanel(infoTopicForTask(task));
+        if (isInfoOpen()) {
+            state.kbTopicId = infoTopicForTask(task);
+            renderKbNav();
+            renderKbArticle(state.kbTopicId);
+        }
+        renderTasksSidebar();
     }
 
     // ===== IDE UX helpers: switcher, resizer, editor, draft, autocomplete =====
@@ -2776,9 +3268,10 @@
 
     function initTaskSwitcher() {
         const sel = $('task-quick-switch');
-        if (!sel) return;
-        sel.innerHTML = TASKS.map(t => `<option value="${t.id}">${t.id}. ${escapeHtml(t.title)}</option>`).join('');
-        sel.addEventListener('change', () => loadTask(Number(sel.value)));
+        if (sel) {
+            sel.innerHTML = TASKS.map(t => `<option value="${t.id}">${t.id}. ${escapeHtml(t.title)}</option>`).join('');
+            sel.addEventListener('change', () => loadTask(Number(sel.value)));
+        }
         $('btn-prev-task').addEventListener('click', () => {
             const idx = TASKS.findIndex(t => t.id === state.currentTaskId);
             if (idx > 0) loadTask(TASKS[idx - 1].id);
@@ -2799,37 +3292,32 @@
         const res = $('pane-resizer');
         const ws = $('workspace-view');
         if (!res || !ws) return;
-        const MIN = 360;
-        let ratio = null;
-        try {
-            const saved = JSON.parse(localStorage.getItem(PANE_KEY) || 'null');
-            if (saved && typeof saved.ratio === 'number' && isFinite(saved.ratio)) ratio = Math.min(0.8, Math.max(0.2, saved.ratio));
-        } catch (_) {}
-        function saveRatio() {
-            try { localStorage.setItem(PANE_KEY, JSON.stringify({ ratio })); } catch (_) {}
-        }
+        const MIN = 280, KEY = 'onec_trainer_v2_pane_pct';
+        let pct = null;
+        try { const saved = parseFloat(localStorage.getItem(KEY)); if (isFinite(saved) && saved >= 25 && saved <= 75) pct = saved; } catch (_) {}
         function apply() {
-            if (innerWidth < 1024 || ratio === null) { ws.style.removeProperty('--pane-left'); return; }
-            const avail = ws.clientWidth - 8;
-            if (avail < MIN * 2) { ws.style.removeProperty('--pane-left'); return; }
-            const left = Math.max(MIN, Math.min(avail - MIN, Math.round(avail * ratio)));
-            ratio = left / avail;
-            ws.style.setProperty('--pane-left', left + 'px');
+            if (innerWidth < 1024) { ws.style.removeProperty('--pane-left-w'); return; }
+            if (pct === null) { ws.style.removeProperty('--pane-left-w'); return; }
+            const w = ws.clientWidth, avail = w - 8;
+            if (avail < MIN * 2) { ws.style.removeProperty('--pane-left-w'); return; }
+            const left = Math.max(MIN, Math.min(avail - MIN, Math.round(w * pct / 100)));
+            pct = left / w * 100;
+            ws.style.setProperty('--pane-left-w', pct + '%');
         }
+        function save() { try { localStorage.setItem(KEY, String(pct)); } catch (_) {} }
         function onMove(e) {
-            const rect = ws.getBoundingClientRect();
-            const avail = rect.width - 8;
+            const rect = ws.getBoundingClientRect(); const w = rect.width, avail = w - 8;
             if (avail < MIN * 2) return;
             const left = Math.max(MIN, Math.min(avail - MIN, e.clientX - rect.left));
-            ratio = left / avail;
-            ws.style.setProperty('--pane-left', Math.round(left) + 'px');
+            pct = left / w * 100;
+            ws.style.setProperty('--pane-left-w', pct + '%');
         }
         function onUp() {
             res.classList.remove('dragging');
             document.removeEventListener('pointermove', onMove);
             document.removeEventListener('pointerup', onUp);
             document.removeEventListener('pointercancel', onUp);
-            saveRatio();
+            save();
         }
         res.addEventListener('pointerdown', (e) => {
             if (innerWidth < 1024) return;
@@ -2840,24 +3328,156 @@
             document.addEventListener('pointercancel', onUp);
         });
         res.addEventListener('dblclick', () => {
-            ratio = null;
-            try { localStorage.removeItem(PANE_KEY); } catch (_) {}
+            pct = null;
+            try { localStorage.removeItem(KEY); } catch (_) {}
             apply();
+            showToast('Колонки сброшены 48/52');
         });
         res.addEventListener('keydown', (e) => {
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
             e.preventDefault();
-            const avail = ws.clientWidth - 8;
+            const w = ws.clientWidth, avail = w - 8;
             if (avail < MIN * 2) return;
-            let left = parseFloat(ws.style.getPropertyValue('--pane-left'));
-            if (!isFinite(left)) left = avail / 2;
-            left = Math.max(MIN, Math.min(avail - MIN, left + (e.key === 'ArrowLeft' ? -24 : 24)));
-            ratio = left / avail;
-            ws.style.setProperty('--pane-left', Math.round(left) + 'px');
-            saveRatio();
+            let left = pct === null ? w * 0.48 : w * pct / 100;
+            left = Math.max(MIN, Math.min(avail - MIN, left + (e.key === 'ArrowLeft' ? -20 : 20)));
+            pct = left / w * 100;
+            ws.style.setProperty('--pane-left-w', pct + '%');
+            save();
         });
         apply();
         window.addEventListener('resize', apply);
+    }
+
+    function initSidebarResizer() {
+        const res = $('sidebar-resizer');
+        const sb = $('left-sidebar');
+        if (!res || !sb) return;
+        const MIN = 220, MAX = 420, KEY = 'onec_trainer_v2_sidebar_width';
+        let width = 280;
+        try { const v = parseInt(localStorage.getItem(KEY), 10); if (isFinite(v)) width = Math.max(MIN, Math.min(MAX, v)); } catch (_) {}
+        function apply() {
+            if (innerWidth < 1024) { sb.style.width = ''; return; }
+            sb.style.width = width + 'px';
+        }
+        function save() { try { localStorage.setItem(KEY, String(width)); } catch (_) {} }
+        function onMove(e) {
+            const host = sb.parentElement.getBoundingClientRect();
+            width = Math.max(MIN, Math.min(MAX, Math.round(e.clientX - host.left - 4)));
+            sb.style.width = width + 'px';
+        }
+        function onUp() {
+            res.classList.remove('dragging');
+            document.removeEventListener('pointermove', onMove);
+            document.removeEventListener('pointerup', onUp);
+            document.removeEventListener('pointercancel', onUp);
+            save();
+        }
+        res.addEventListener('pointerdown', (e) => {
+            if (innerWidth < 1024) return;
+            e.preventDefault();
+            res.classList.add('dragging');
+            document.addEventListener('pointermove', onMove);
+            document.addEventListener('pointerup', onUp);
+            document.addEventListener('pointercancel', onUp);
+        });
+        res.addEventListener('dblclick', () => { width = 280; save(); apply(); showToast('Левая панель: 280px'); });
+        res.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            width = Math.max(MIN, Math.min(MAX, width + (e.key === 'ArrowLeft' ? -20 : 20)));
+            apply(); save();
+        });
+        apply();
+        window.addEventListener('resize', apply);
+    }
+
+    // ===== Постоянный левый сайдбар: задачи и информация =====
+    let _toastTimer = null;
+    function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(_toastTimer);
+        _toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function hasTaskDraft(taskId) {
+        const d = readDraft(taskId);
+        return d !== null && d !== undefined && d.trim() !== '';
+    }
+
+    function taskModeTag(task) {
+        const map = {
+            write: ['Код', 'tag-code'],
+            optimize: ['Оптимизация', 'tag-opt'],
+            assemble: ['Сборка', 'tag-code'],
+            count: ['Строки', 'tag-code'],
+            predict: ['Результат', 'tag-code']
+        };
+        return map[task.mode] || [task.modeLabel || task.mode, 'tag-code'];
+    }
+
+    function renderTasksSidebar(scroll = true) {
+        const wrap = $('tasks-accordion');
+        if (!wrap) return;
+        if ($('sidebar-task-count')) $('sidebar-task-count').textContent = String(TASKS.length);
+        const q = (state.taskSearch || '').trim().toLowerCase();
+        const levels = [...new Set(TASKS.map(t => t.level))].sort((a, b) => a - b);
+        let html = '';
+        for (const lv of levels) {
+            const all = TASKS.filter(t => t.level === lv);
+            const solved = all.filter(t => solvedIds.has(t.id)).length;
+            const visible = all.filter(t => {
+                if (state.taskFilter === 'todo' && solvedIds.has(t.id)) return false;
+                if (!q) return true;
+                return (t.title + ' ' + (t.category || '') + ' ' + (t.levelLabel || '')).toLowerCase().includes(q);
+            });
+            if (visible.length === 0) continue;
+            const label = (all[0].levelLabel || ('Уровень ' + lv)).replace(/^Уровень\s+\d+:\s*/i, '');
+            const collapsed = state.collapsedLevels.has(lv) && !q;
+            let rowsHtml = '';
+            for (const t of visible) {
+                const isSolved = solvedIds.has(t.id);
+                const isDraft = !isSolved && hasTaskDraft(t.id);
+                const active = t.id === state.currentTaskId;
+                const status = isSolved
+                    ? '<span class="task-status st-done">✓</span>'
+                    : (isDraft ? '<span class="task-status"><i class="st-draft"></i></span>' : '<span class="task-status"><i class="st-todo"></i></span>');
+                const tagInfo = taskModeTag(t);
+                rowsHtml += '<button type="button" class="task-row' + (active ? ' active' : '') + '" data-tid="' + t.id + '" title="' + escapeHtml(t.title) + '">' +
+                    status +
+                    '<span class="task-row-title">' + escapeHtml(t.title) + '</span>' +
+                    '<span class="mode-tag ' + tagInfo[1] + '">' + escapeHtml(tagInfo[0]) + '</span>' +
+                    '</button>';
+            }
+            html += '<div class="level-group">' +
+                '<button type="button" class="level-header" data-lv="' + lv + '">' +
+                    '<span style="display:flex;align-items:center;gap:5px;min-width:0;"><span style="color:var(--text-3);font-size:10px;">' + (collapsed ? '▸' : '▾') + '</span>Уровень ' + lv + ' · ' + escapeHtml(label) + '</span>' +
+                    '<span class="level-count">' + solved + '/' + all.length + '</span>' +
+                '</button>' +
+                (collapsed ? '' : '<div class="level-items">' + rowsHtml + '</div>') +
+                '</div>';
+        }
+        wrap.innerHTML = html || '<div class="sidebar-empty">Ничего не найдено</div>';
+        wrap.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => {
+            const id = Number(b.dataset.lv);
+            if (state.collapsedLevels.has(id)) state.collapsedLevels.delete(id);
+            else state.collapsedLevels.add(id);
+            renderTasksSidebar();
+        }));
+        wrap.querySelectorAll('[data-tid]').forEach(b => b.addEventListener('click', () => loadTask(Number(b.dataset.tid))));
+        if (scroll) {
+            const activeEl = wrap.querySelector('.task-row.active');
+            if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+        }
+    }
+
+    function initSidebar() {
+        $('task-search').addEventListener('input', (e) => { state.taskSearch = e.target.value; renderTasksSidebar(); });
+        $('flt-all').addEventListener('click', () => { state.taskFilter = 'all'; $('flt-all').classList.add('active'); $('flt-todo').classList.remove('active'); renderTasksSidebar(); });
+        $('flt-todo').addEventListener('click', () => { state.taskFilter = 'todo'; $('flt-todo').classList.add('active'); $('flt-all').classList.remove('active'); renderTasksSidebar(); });
+        renderTasksSidebar(false);
     }
 
     function readChipsCollapsed() {
@@ -3030,6 +3650,7 @@
         if (shell) shell.classList.remove('has-error');
         refreshEditorUI();
         if (state.currentTaskId) writeDraft(state.currentTaskId, $('query-editor').value);
+        if (typeof renderTasksSidebar === 'function') renderTasksSidebar(false);
         if (state.autocomplete && state.autocomplete.open) // не переоткрываем на каждую вставку
             closeAutocomplete();
     }
@@ -3148,16 +3769,28 @@
         return [hint, skeleton, analysis];
     }
 
-    function showHintLevel() {
+    function renderHintTabs() {
         const task = getCurrentTask();
         const levels = getHintLevels(task);
-        const idx = Math.min(state.hintLevel, levels.length - 1);
         const names = ['Идея', 'Каркас', 'Разбор'];
-        $('hint-text').textContent = levels[idx];
-        $('hint-title').textContent = `Подсказка ${idx + 1}/${levels.length} · ${names[idx] || 'Разбор'}`;
-        $('btn-hint').textContent = `Подсказка ${idx + 1}/${levels.length}`;
+        const tabs = $('hint-tabs');
+        if (!tabs) return;
+        state.hintLevel = Math.max(0, Math.min(state.hintLevel || 0, levels.length - 1));
+        tabs.innerHTML = levels.map((_, i) =>
+            `<button type="button" class="hint-tab${i === state.hintLevel ? ' active' : ''}" data-hint-step="${i}">${i + 1}/${levels.length} ${names[i] || 'Разбор'}</button>`
+        ).join('');
+        tabs.querySelectorAll('[data-hint-step]').forEach(b => b.addEventListener('click', () => {
+            state.hintLevel = Number(b.dataset.hintStep);
+            renderHintTabs();
+        }));
+        $('hint-text').textContent = levels[state.hintLevel] ?? '';
+    }
+
+    function showHintLevel() {
+        if ($('hint-box').classList.contains('hidden')) state.hintLevel = 0;
         $('hint-box').classList.remove('hidden');
-        state.hintLevel = Math.min(idx + 1, levels.length - 1);
+        renderHintTabs();
+        $('btn-hint').textContent = 'Подсказка';
     }
 
     // ----- Выполнить без проверки -----
@@ -3182,7 +3815,7 @@
         const task = getCurrentTask();
         const user = task.mode === 'assemble' ? state.assembledLines.join('\n') : $('query-editor').value;
         const sol = task.solution || '';
-        $('solution-compare').innerHTML = `<div class="cmp-col"><div class="cmp-title">Ваш запрос</div><pre>${escapeHtml(user)}</pre></div><div class="cmp-col"><div class="cmp-title">Эталон</div><pre>${escapeHtml(sol)}</pre></div>`;
+        $('solution-compare').innerHTML = `<div class="section-bar" style="grid-column:1/-1;"><span class="section-label">Сравнение: Ваш запрос vs Эталон</span><button type="button" class="mini-btn" onclick="document.getElementById('solution-compare').classList.add('hidden')">Скрыть</button></div><div class="cmp-col"><div class="cmp-title">Ваш запрос</div><pre>${escapeHtml(user)}</pre></div><div class="cmp-col"><div class="cmp-title">Эталон</div><pre>${escapeHtml(sol)}</pre></div>`;
         $('solution-compare').classList.remove('hidden');
     }
 
@@ -3200,6 +3833,8 @@
     function renderResultDiff(actual, expected, strictOrder) {
         const summaryEl = $('diff-summary');
         summaryEl.classList.remove('hidden');
+        if (actual && actual.rows && $('actual-count')) $('actual-count').textContent = formatRowCount(actual.rows.length);
+        if ($('diff-legend')) $('diff-legend').classList.remove('hidden');
         if (!actual || !expected || actual.columns.length !== expected.columns.length) {
             summaryEl.textContent = 'Колонки не совпадают — сравнение по ячейкам невозможно, показан фактический результат.';
             return;
@@ -3565,6 +4200,8 @@
         if (actualResult) {
             $('actual-output-wrap').classList.remove('hidden');
             $('actual-table-wrapper').innerHTML = renderDataTable(actualResult.columns, actualResult.rows);
+            if ($('actual-count')) $('actual-count').textContent = formatRowCount(actualResult.rows.length);
+            if ($('diff-legend')) $('diff-legend').classList.add('hidden');
         } else {
             $('actual-output-wrap').classList.add('hidden');
         }
@@ -3734,8 +4371,7 @@
         state.view = view;
         $('workspace-view').classList.toggle('hidden', view !== 'workspace');
         $('catalog-view').classList.toggle('hidden', view !== 'catalog');
-        $('toggle-catalog-text').textContent = view === 'catalog' ? '← К задаче' : '← Все задачи';
-        if (view !== 'workspace' && isInfoOpen()) closeInfoPanel();
+        $('toggle-catalog-text').textContent = view === 'catalog' ? '← К задаче' : 'Каталог и прогресс';
         if (view === 'catalog') renderCatalog();
     }
 
@@ -3745,7 +4381,7 @@
             { id: 1, label: 'Уровень 1: Базовый' },
             { id: 2, label: 'Уровень 2: Рабочий' },
             { id: 3, label: 'Уровень 3: Продвинутый' },
-            { id: 4, label: 'Уровень 4: Middle+ Оптимизация' }
+            { id: 4, label: 'Уровень 4: Оптимизация' }
         ];
         const modes = ['Все', 'Написать запрос', 'Собрать из строк', 'Сколько строк', 'Угадать результат', 'Оптимизация'];
 
@@ -3844,26 +4480,188 @@
     }
 
     function isInfoOpen() {
-        return $('trainer-shell').classList.contains('info-open');
+        return !!$('kb-drawer') && $('kb-drawer').classList.contains('open');
     }
 
-    function renderInfoPanel(activeId) {
-        const el = $('info-topics');
-        el.innerHTML = INFO_TOPICS.map(t => `<details data-info-topic="${t.id}"${t.id === activeId ? ' open' : ''}><summary>${escapeHtml(t.label)}</summary><div class="info-body">${t.html}</div></details>`).join('');
-        el.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
-            if (d.open) el.querySelectorAll('details').forEach(other => { if (other !== d && other.open) other.open = false; });
-        }));
-        const task = getCurrentTask();
-        const editable = !!task && (task.mode === 'write' || task.mode === 'optimize');
-        el.querySelectorAll('.info-body .rounded-lg.whitespace-pre-wrap').forEach(block => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'info-insert-btn';
-            btn.textContent = 'Вставить шаблон';
-            if (!editable) { btn.disabled = true; btn.title = 'Доступно в режиме написания запроса'; }
-            btn.addEventListener('click', () => { if (editable) insertTemplateFromInfo(block.textContent || ''); });
-            block.insertAdjacentElement('afterend', btn);
+    const KB_GROUPS = ['Быстрый старт', 'Базовый синтаксис', 'Связи и объединения', 'Регистры и оптимизация'];
+
+    function kbPlainText(html) {
+        const d = document.createElement('div');
+        d.innerHTML = html;
+        return (d.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function kbFilteredTopics() {
+        const q = (state.kbSearch || '').trim().toLowerCase();
+        if (!q) return INFO_TOPICS.slice();
+        return INFO_TOPICS.filter(t => {
+            const hay = [t.label, ...(t.keywords || []), kbPlainText(t.html)].join(' ').toLowerCase();
+            return hay.includes(q);
         });
+    }
+
+    function kbGoToTopic(id) {
+        state.kbTopicId = id;
+        renderKbNav();
+        renderKbArticle(id);
+        const active = $('kb-nav') && $('kb-nav').querySelector('.kb-nav-item.active');
+        if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    function renderKbNav() {
+        const wrap = $('kb-nav');
+        if (!wrap) return;
+        const list = kbFilteredTopics();
+        if (!list.length) {
+            wrap.innerHTML = '<div class="kb-nav-empty">Ничего не найдено</div>';
+            return;
+        }
+        const matchId = infoTopicForTask(getCurrentTask());
+        let html = '';
+        for (const group of KB_GROUPS) {
+            const topics = list.filter(t => t.group === group);
+            if (!topics.length) continue;
+            html += '<div class="kb-group"><div class="kb-group-title">' + escapeHtml(group) + '</div>' +
+                topics.map(t => '<button type="button" class="kb-nav-item' + (t.id === state.kbTopicId ? ' active' : '') + '" data-kb-topic="' + t.id + '"><span>' + escapeHtml(t.label) + '</span>' +
+                    (t.id === matchId ? '<span class="kb-match-badge">По задаче</span>' : '') + '</button>').join('') + '</div>';
+        }
+        wrap.innerHTML = html;
+        wrap.querySelectorAll('[data-kb-topic]').forEach(btn => btn.addEventListener('click', () => kbGoToTopic(btn.dataset.kbTopic)));
+    }
+
+    function kbCodeCaption(block) {
+        const explicit = block.getAttribute('data-kb-title');
+        if (explicit) return explicit;
+        let el = block.previousElementSibling;
+        while (el) {
+            if (/^H[1-6]$/.test(el.tagName)) return el.textContent.trim();
+            if (el.matches && el.matches('strong, .section-label')) return el.textContent.trim();
+            el = el.previousElementSibling;
+        }
+        return 'Пример запроса';
+    }
+
+    async function kbCopyCode(text, btn) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            if (btn) {
+                const old = btn.textContent;
+                btn.textContent = 'Скопировано';
+                setTimeout(() => { btn.textContent = old; }, 1200);
+            }
+            showToast('Пример скопирован');
+        } catch (_) {
+            showToast('Не удалось скопировать');
+        }
+    }
+
+    function renderKbEmptyArticle() {
+        const article = $('kb-article');
+        if (!article) return;
+        article.innerHTML = '<div class="kb-article-inner"><div class="kb-empty">Ничего не найдено. Попробуйте изменить поисковый запрос.</div></div>';
+        article.scrollTop = 0;
+    }
+
+    function renderKbArticle(topicId) {
+        const article = $('kb-article');
+        if (!article) return;
+        const topic = INFO_TOPICS.find(t => t.id === topicId);
+        if (!topic) { renderKbEmptyArticle(); return; }
+        const task = getCurrentTask();
+        const matchId = infoTopicForTask(task);
+        const editable = task.mode === 'write' || task.mode === 'optimize';
+
+        const inner = document.createElement('div');
+        inner.className = 'kb-article-inner';
+
+        const head = document.createElement('div');
+        head.className = 'kb-article-head';
+        head.innerHTML = '<h2 class="kb-article-title">' + escapeHtml(topic.label) + '</h2>' + (topic.id === matchId ? '<span class="kb-match-badge">По задаче</span>' : '');
+
+        const body = document.createElement('div');
+        body.className = 'kb-article-body';
+        body.innerHTML = topic.html;
+
+        body.querySelectorAll('p').forEach(p => {
+            const text = (p.textContent || '').trim();
+            if (text.startsWith('Частые ошибки:') || text.startsWith('Ловушка:')) p.classList.add('kb-callout');
+        });
+
+        const blocks = [...body.querySelectorAll('.rounded-lg.whitespace-pre-wrap, [data-kb-code]')];
+        blocks.forEach(block => {
+            const rawCode = (block.textContent || '').trim();
+            const caption = kbCodeCaption(block);
+            const card = document.createElement('div');
+            card.className = 'kb-code-card';
+            const bar = document.createElement('div');
+            bar.className = 'kb-code-bar';
+            const cap = document.createElement('span');
+            cap.className = 'kb-code-caption';
+            cap.textContent = caption;
+            const actions = document.createElement('div');
+            actions.className = 'kb-code-actions';
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'kb-code-btn';
+            copyBtn.textContent = 'Копировать';
+            const insertBtn = document.createElement('button');
+            insertBtn.type = 'button';
+            insertBtn.className = 'kb-code-btn';
+            insertBtn.textContent = 'Вставить в редактор';
+            if (!editable) {
+                insertBtn.disabled = true;
+                insertBtn.title = 'Доступно в режиме написания запроса';
+            }
+            copyBtn.addEventListener('click', () => kbCopyCode(rawCode, copyBtn));
+            insertBtn.addEventListener('click', () => { if (editable) insertTemplateFromInfo(rawCode); });
+            actions.append(copyBtn, insertBtn);
+            bar.append(cap, actions);
+            const pre = document.createElement('pre');
+            pre.className = 'kb-code-pre';
+            const code = document.createElement('code');
+            code.innerHTML = highlightQuery(rawCode);
+            pre.appendChild(code);
+            card.append(bar, pre);
+            block.replaceWith(card);
+        });
+
+        const idx = INFO_TOPICS.findIndex(t => t.id === topic.id);
+        const prev = INFO_TOPICS[idx - 1], next = INFO_TOPICS[idx + 1];
+        const footer = document.createElement('div');
+        footer.className = 'kb-article-footer';
+        if (prev) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'mini-btn kb-footer-btn'; b.textContent = '← Предыдущая тема';
+            b.addEventListener('click', () => kbGoToTopic(prev.id));
+            footer.appendChild(b);
+        } else footer.appendChild(document.createElement('span'));
+        if (next) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'mini-btn kb-footer-btn'; b.textContent = 'Следующая тема →';
+            b.addEventListener('click', () => kbGoToTopic(next.id));
+            footer.appendChild(b);
+        } else footer.appendChild(document.createElement('span'));
+
+        inner.append(head, body, footer);
+        article.innerHTML = '';
+        article.appendChild(inner);
+        article.scrollTop = 0;
+    }
+
+    function renderInfoPanel(topicId) {
+        // Совместимость: старое имя теперь рисует статью.
+        renderKbArticle(topicId || state.kbTopicId || infoTopicForTask(getCurrentTask()));
     }
 
     function insertTemplateFromInfo(text) {
@@ -3877,34 +4675,67 @@
         ta.setSelectionRange(caret, caret);
         onEditorChanged();
         closeInfoPanel();
+        showToast('Шаблон вставлен в редактор');
     }
 
     function openInfoForTask() {
-        renderInfoPanel(infoTopicForTask(getCurrentTask()));
-        $('trainer-shell').classList.add('info-open');
-        $('btn-open-guide').classList.add('info-active');
-        $('info-backdrop').classList.remove('hidden');
+        const matchId = infoTopicForTask(getCurrentTask());
+        state.kbTopicId = matchId;
+        state.kbSearch = '';
+        if ($('kb-search')) $('kb-search').value = '';
+        renderKbNav();
+        renderKbArticle(matchId);
+        $('kb-drawer').classList.add('open');
+        $('kb-drawer').setAttribute('aria-hidden', 'false');
+        $('kb-backdrop').classList.remove('hidden');
+        $('btn-open-kb').classList.add('active');
+        $('btn-open-kb').setAttribute('aria-expanded', 'true');
     }
 
     function closeInfoPanel() {
-        $('trainer-shell').classList.remove('info-open');
-        $('btn-open-guide').classList.remove('info-active');
-        $('info-backdrop').classList.add('hidden');
+        $('kb-drawer').classList.remove('open');
+        $('kb-drawer').setAttribute('aria-hidden', 'true');
+        $('kb-backdrop').classList.add('hidden');
+        $('btn-open-kb').classList.remove('active');
+        $('btn-open-kb').setAttribute('aria-expanded', 'false');
     }
 
-    $('btn-open-guide').addEventListener('click', () => {
-        if (isInfoOpen()) closeInfoPanel(); else openInfoForTask();
-    });
-    $('btn-close-info').addEventListener('click', closeInfoPanel);
-    $('info-backdrop').addEventListener('click', closeInfoPanel);
+    const kbBtn = $('btn-open-kb');
+    if (kbBtn) kbBtn.addEventListener('click', () => { if (isInfoOpen()) closeInfoPanel(); else openInfoForTask(); });
+    $('kb-backdrop').addEventListener('click', closeInfoPanel);
+    $('btn-close-kb').addEventListener('click', closeInfoPanel);
+
+    const kbSearchInput = $('kb-search');
+    if (kbSearchInput) {
+        kbSearchInput.addEventListener('input', (e) => {
+            state.kbSearch = e.target.value;
+            const list = kbFilteredTopics();
+            renderKbNav();
+            if (!list.length) { renderKbEmptyArticle(); return; }
+            if (!list.some(t => t.id === state.kbTopicId)) state.kbTopicId = list[0].id;
+            renderKbNav();
+            renderKbArticle(state.kbTopicId);
+        });
+    }
+
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isInfoOpen()) closeInfoPanel();
+        if (e.key !== 'Escape' || !isInfoOpen()) return;
+        const search = $('kb-search');
+        if (search && search.value !== '') {
+            search.value = '';
+            state.kbSearch = '';
+            renderKbNav();
+            if (!state.kbTopicId) state.kbTopicId = infoTopicForTask(getCurrentTask());
+            renderKbArticle(state.kbTopicId);
+            e.preventDefault();
+            return;
+        }
+        closeInfoPanel();
     });
-    $('btn-toggle-chips').addEventListener('click', () => {
-        const collapsed = !$('chip-groups').classList.contains('hidden');
-        try { localStorage.setItem(CHIPS_KEY, collapsed ? '1' : '0'); } catch (_) {}
-        applyChipsState();
-    });
+
+    const closeHintsBtn = $('btn-close-hints');
+    if (closeHintsBtn) closeHintsBtn.addEventListener('click', () => $('hint-box').classList.add('hidden'));
+
     function syncHeaderHeight() {
         const header = document.querySelector('header');
         if (header) document.documentElement.style.setProperty('--header-h', Math.round(header.getBoundingClientRect().height) + 'px');
@@ -4073,6 +4904,7 @@
             else { ta.select(); document.execCommand('copy'); ta.setSelectionRange(ta.selectionStart, ta.selectionStart); }
             const old = btn.textContent;
             btn.textContent = 'Скопировано';
+            showToast('Скопировано');
             setTimeout(() => { btn.textContent = old; }, 1500);
         } catch (_) { btn.textContent = 'Не скопировано'; setTimeout(() => { btn.textContent = 'Копировать'; }, 1500); }
     });
@@ -4096,6 +4928,8 @@
     // Boot
     initTaskSwitcher();
     initPaneResizer();
+    initSidebarResizer();
+    initSidebar();
     applyChipsState();
     syncHeaderHeight();
     updateProgressUI();
